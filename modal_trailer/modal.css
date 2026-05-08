@@ -1,0 +1,120 @@
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  z-index: 1000;
+  overflow-y: auto;
+  padding: 40px 20px;
+}
+
+.modal.ativo {
+  display: block;
+}
+
+.modal-conteudo {
+  background-color: #ffffff;
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.modal-fechar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  z-index: 10;
+  border-radius: 50%;
+}
+
+.modal-fechar:hover {
+  background-color: rgba(0, 0, 0, 0.9);
+}
+
+.modal-backdrop {
+  width: 100%;
+  height: 280px;
+  background-size: cover;
+  background-position: center;
+}
+
+.modal-corpo-texto {
+  padding: 24px;
+}
+
+.modal-corpo-texto h2 {
+  margin: 0 0 8px 0;
+  color: #032541;
+  font-size: 28px;
+}
+
+.modal-tagline {
+  font-style: italic;
+  color: #64748b;
+  margin: 0 0 16px 0;
+}
+
+.modal-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.modal-info span {
+  background-color: #f1f5f9;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: #334155;
+  border-radius: 4px;
+}
+
+.modal-trailer {
+  margin-top: 20px;
+}
+
+.modal-trailer iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+}
+
+.modal-sem-trailer {
+  background-color: #fef3c7;
+  color: #92400e;
+  padding: 12px;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .modal {
+    padding: 0;
+  }
+
+  .modal-conteudo {
+    border-radius: 0;
+    min-height: 100vh;
+  }
+
+  .modal-backdrop {
+    height: 200px;
+  }
+
+  .modal-corpo-texto {
+    padding: 16px;
+  }
+
+  .modal-corpo-texto h2 {
+    font-size: 22px;
+  }
+}

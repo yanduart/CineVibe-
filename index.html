@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Filmes em Cartaz - TMDB</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="filmes_lacamentos/upcoming.css">
+  <link rel="stylesheet" href="modal_trailer/modal.css">  <!-- NOVO -->
+  
+  <!-- ========== FAVICON ========== -->
+<!-- Para trocar, mude apenas a pasta abaixo (ex: opcao1 → opcao3) -->
+<link rel="icon" type="image/x-icon" href="favicons/favicon3/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicons/favicon3/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicons/favicon3/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="favicons/favicon3/apple-touch-icon.png">
+<link rel="manifest" href="favicons/favicon3/site.webmanifest">
+<!-- ============================= -->
+
+<!-- PWA -->
+<meta name="theme-color" content="#01b4e4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CineVibe">
+
+
+</head>
+<body>
+  <!-- Modal de detalhes -->
+<div id="modal" class="modal">
+  <div class="modal-conteudo">
+    <button class="modal-fechar" id="modalFechar">✖</button>
+    <div id="modalCorpo"></div>
+  </div>
+</div>
+
+<div class="container">
+    <div class="topo">
+  <h1>🎬 CineVibe</h1>
+  <p>Primeira prática com JavaScript consumindo uma API externa.</p>
+
+  <nav class="abas">
+    <a href="index.html" class="aba ativa">🎥 Em Cartaz</a>
+    <a href="filmes_lacamentos/upcoming.html" class="aba">🚀 Próximos Lançamentos</a>
+  </nav>
+</div>
+
+
+    <!-- NOVO: campo de pesquisa -->
+<div class="busca">
+  <input 
+    type="text" 
+    id="inputBusca" 
+    placeholder="Pesquisar filme pelo título..."
+  >
+  <button id="btnLimpar" type="button">✖</button>
+</div>
+
+    <div id="mensagem" class="mensagem">Carregando filmes...</div>
+
+    <div id="listaFilmes" class="lista-filmes"></div>
+  </div>
+
+<!-- A ordem importa: core primeiro, página depois, modal por último -->
+<script src="filmes-core.js"></script>
+<script src="script.js"></script>
+<script src="modal_trailer/modal.js"></script>
+<script src="/pwa.js"></script>
+</body>
+</html>

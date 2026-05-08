@@ -1,0 +1,312 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1f2937;
+  
+  /* Imagem de fundo */
+  background-image: url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1920");
+  background-size: cover;        /* cobre a tela toda */
+  background-position: center;   /* centralizada */
+  background-attachment: fixed;  /* fica fixa ao rolar */
+  background-repeat: no-repeat;
+}
+
+.container {
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-top: 32px;
+}
+
+.topo {
+  background-color: #eaf3fa;   
+  backdrop-filter: blur(10px);
+  border-left: 6px solid #01b4e4;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 6px rgba(3, 37, 65, 0.06); /* mesma sombra dos cards */
+}
+
+.topo h1 {
+  margin: 0 0 8px 0;
+  color: #032541;
+  font-size: 32px;
+}
+
+.topo p {
+  margin: 0;
+  color: #475569;
+  font-size: 18px;
+}
+
+.mensagem {
+  background-color: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+  padding: 16px;
+  margin-bottom: 24px;
+  font-weight: bold;
+}
+
+.lista-filmes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  padding-bottom: 32px;
+}
+
+/* ===== CARD DO FILME ===== */
+.filme {
+  background-color: #eaf3fa;
+  border: 1px solid #d7e6f3;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(3, 37, 65, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.filme:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(3, 37, 65, 0.15);
+}
+
+/* Poster colado nas bordas do card */
+.filme img {
+  width: 100%;
+  display: block;
+  margin: 0;
+  height: auto;
+}
+
+/* Título */
+.filme h2 {
+  color: #032541;
+  font-size: 20px;
+  margin: 0 0 8px 0;
+  padding: 16px 16px 0 16px;
+}
+
+/* Parágrafos */
+.filme p {
+  margin: 6px 0;
+  line-height: 1.4;
+  color: #334155;
+  padding: 0 16px;
+}
+
+.filme p:last-child {
+  padding-bottom: 16px;
+}
+
+.generos {
+  font-weight: bold;
+  color: #0f766e;
+}
+
+.sem-poster {
+  width: 100%;
+  height: 278px;
+  margin: 0;
+  background-color: #e2e8f0;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 14px;
+}
+
+.busca {
+  margin-bottom: 24px;
+  display: flex;
+  gap: 8px;
+}
+
+.busca input {
+  flex: 1;
+  padding: 14px 16px;
+  font-size: 16px;
+  border: 1px solid #d7e6f3;
+  background-color: #eaf3fa;   
+  color: #1f2937;
+  outline: none;
+}
+
+.busca input:focus {
+  border-color: #01b4e4;
+}
+
+.busca button {
+  padding: 0 18px;
+  font-size: 18px;
+  border: 1px solid #d7e6f3;
+  background-color: #eaf3fa;   
+  color: #475569;
+  cursor: pointer;
+  display: none; /* começa escondido */
+}
+
+.busca button:hover {
+  background-color: #f1f5f9;
+  color: #032541;
+}
+
+.sem-resultado {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 24px;
+  color: #475569;
+  font-style: italic;
+}
+
+.lista-filmes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 240px));
+  gap: 20px;
+  padding-bottom: 32px;
+  justify-content: start;
+}
+
+.nota {
+  display: inline-block;
+  background-color: #fef3c7;
+  color: #92400e;
+  padding: 4px 10px;
+  font-weight: bold;
+  border-radius: 4px;
+  margin: 4px 0 !important;
+}
+
+/* Wrapper do poster (pra posicionar o coração) */
+.poster-wrapper {
+  position: relative;
+}
+
+/* Botão de favorito */
+.btn-favorito {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.6);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, background-color 0.2s;
+  backdrop-filter: blur(4px);
+}
+
+.btn-favorito:hover {
+  transform: scale(1.15);
+  background-color: rgba(0, 0, 0, 0.85);
+}
+
+.btn-favorito.ativo {
+  background-color: rgba(220, 38, 38, 0.9);
+  animation: pulso 0.4s ease;
+}
+
+@keyframes pulso {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ===== RESPONSIVIDADE ===== */
+
+/* Tablets (até 768px) */
+@media (max-width: 768px) {
+  .container {
+    width: 95%;
+    padding-top: 16px;
+  }
+
+  .topo {
+    padding: 16px;
+  }
+
+  .topo h1 {
+    font-size: 24px;
+  }
+
+  .topo p {
+    font-size: 15px;
+  }
+
+  /* Abas: empilham se não couberem */
+  .abas {
+    flex-wrap: wrap;
+  }
+
+  .aba {
+    font-size: 13px;
+    padding: 8px 14px;
+    flex: 1;
+    text-align: center;
+    min-width: 140px;
+  }
+
+  /* Busca em coluna no celular */
+  .busca {
+    flex-direction: row;
+  }
+
+  .busca input {
+    font-size: 15px;
+    padding: 12px 14px;
+  }
+
+  /* Cards: 2 colunas em tablet */
+  .lista-filmes {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px;
+  }
+
+  .filme h2 {
+    font-size: 16px;
+  }
+
+  .filme p {
+    font-size: 13px;
+  }
+}
+
+/* Celulares (até 480px) */
+@media (max-width: 480px) {
+  .topo h1 {
+    font-size: 20px;
+  }
+
+  /* 1 coluna no celular pequeno */
+  .lista-filmes {
+    grid-template-columns: 1fr !important;
+  }
+
+  .aba {
+    font-size: 12px;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+
+  /* Coração maior pra dedo */
+  .btn-favorito {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+
+
+
+
