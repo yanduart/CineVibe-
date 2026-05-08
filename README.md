@@ -2,7 +2,7 @@
 
 Site de filmes em cartaz e próximos lançamentos, consumindo a API do **TMDB**.
 
-🔗 **Acesse:** https://SEU_USUARIO.github.io/cinevibe/
+🔗 **Acesse:** https://yanduart.github.io/CineVibe-/
 
 ## ✨ Funcionalidades
 - 🎥 Filmes em cartaz no Brasil
