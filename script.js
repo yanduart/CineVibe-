@@ -49,7 +49,7 @@ $("#destaque").addEventListener("touchend", e => {
 destacar(0);
 
 function prepararFilmes(filmes, tipo) {
-  const lista = filmes.filter(f => !f.adult).map(guardarFilme);
+  const lista = filmes.filter(f => !f.adult && f.videos?.some(v => v.type === "Trailer")).map(guardarFilme);
   if (tipo !== "upcoming") return lista;
   const agora = new Date();
   agora.setHours(0, 0, 0, 0);

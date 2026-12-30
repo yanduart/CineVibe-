@@ -3,18 +3,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { iniciarComentarios, responder } = require('./comentarios-db');
 
+const { consultarTMDB, obterFilme } = require('./tmdb');
+
 const env = path.join(__dirname, '.env');
 if (fs.existsSync(env)) process.loadEnvFile(env);
 
 // Somente os arquivos da interface são públicos. A chave do TMDB fica no servidor.
 const paginas = new Set([
   'index.html', 'style.css', 'filmes-core.js', 'script.js', 'catalogo-local.js',
-  'config.js', 'comentarios.js', 'sw.js', 'pwa.js', 'filmes_lacamentos/upcoming.html',
+  'config.js', 'catalogo-publico.json', 'comentarios.js', 'sw.js', 'pwa.js', 'filmes_lacamentos/upcoming.html',
   'filmes_lacamentos/upcoming.js', 'filmes_lacamentos/upcoming.css',
   'modal_trailer/modal.js', 'modal_trailer/modal.css'
 ]);
 const tipos = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png',
   '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json'
@@ -35,6 +37,20 @@ function arquivo(url, res) {
 }
 
 const cache = new Map();
+const publicados = require('./catalogo-publico.json').filmes;
+async function listarFilmes(destino, filtros) {
+  const dados = await consultarTMDB(destino, filtros);
+  const lista = dados.results.filter(f => !f.adult);
+  const resultados = [];
+  for (let i = 0; i < lista.length; i += 4) {
+    const lote = await Promise.all(lista.slice(i, i + 4).map(async f => {
+      const ficha = publicados[f.id] || await obterFilme(f.id).catch(() => null);
+      return ficha?.videos.length ? { ...f, videos: ficha.videos } : null;
+    }));
+    resultados.push(...lote.filter(Boolean));
+  }
+  return { ...dados, results: resultados };
+}
 async function catalogo(tipo, params, res) {
   const pagina = Number(params.get('page') || 1);
   const texto = (params.get('query') || '').trim();
@@ -43,29 +59,17 @@ async function catalogo(tipo, params, res) {
   }
   const genero = tipo.startsWith('genero/') && tipo.slice(7);
   const destino = genero ? 'discover/movie' : tipo === 'busca' ? 'search/movie' : 'movie/' + tipo;
-  const url = new URL('https://api.themoviedb.org/3/' + destino);
-  url.searchParams.set('language', 'pt-BR');
-  if (/^\d+$/.test(tipo)) {
-    url.searchParams.set('append_to_response', 'videos');
-    url.searchParams.set('include_video_language', 'pt,en');
-  } else {
-    url.searchParams.set('region', 'BR');
-    url.searchParams.set('page', pagina);
-    if (genero) url.searchParams.set('with_genres', genero);
-    if (tipo === 'busca') url.searchParams.set('query', texto);
-  }
-  const salvo = cache.get(url.href);
+  const filtros = { region: 'BR', page: pagina };
+  if (genero) filtros.with_genres = genero;
+  if (tipo === 'busca') filtros.query = texto;
+  const chave = JSON.stringify([destino, filtros]);
+  const salvo = cache.get(chave);
   if (salvo && salvo.ate > Date.now()) return responder(res, 200, salvo.dados);
   if (!process.env.TMDB_TOKEN) return responder(res, 503, { erro: 'Configure o TMDB.' });
   try {
-    const resposta = await fetch(url, {
-      headers: { Authorization: 'Bearer ' + process.env.TMDB_TOKEN },
-      signal: AbortSignal.timeout(9000), redirect: 'error'
-    });
-    if (!resposta.ok) throw Error('Falha no catálogo');
-    const dados = await resposta.json();
+    const dados = /^\d+$/.test(tipo) ? await obterFilme(tipo) : await listarFilmes(destino, filtros);
     if (cache.size >= 200) cache.delete(cache.keys().next().value);
-    cache.set(url.href, { ate: Date.now() + 300000, dados });
+    cache.set(chave, { ate: Date.now() + 300000, dados });
     responder(res, 200, dados);
   } catch {
     if (salvo) return responder(res, 200, salvo.dados);

@@ -44,7 +44,7 @@ const acervo = new Map();
 const capasLocais = new Map();
 for (const f of [...previa.now_playing, ...previa.upcoming, ...destaques]) {
   const capa = f.arte ? f.arte + "-poster" : f.id;
-  capasLocais.set(f.id, `assets/${capa}.jpg`);
+  if (f.arte || f.capaLocal) capasLocais.set(f.id, `assets/${capa}.jpg`);
   acervo.set(f.id, f);
 }
 
@@ -57,7 +57,38 @@ function guardarFilme(f) {
   return filme;
 }
 
+let catalogoPages;
+async function consultarPages(rota) {
+  // O GitHub Pages serve esta cópia dos dados públicos, sem receber a chave do TMDB.
+  if (!catalogoPages) {
+    catalogoPages = fetch("./catalogo-publico.json").then(resposta => {
+      if (!resposta.ok) throw Error("Catálogo indisponível");
+      return resposta.json();
+    }).catch(erro => { catalogoPages = null; throw erro; });
+  }
+  const { filmes, listas } = await catalogoPages;
+  const url = new URL(rota, location.origin);
+  const tipo = url.pathname.slice("/catalogo/".length);
+  if (/^\d+$/.test(tipo)) {
+    if (!filmes[tipo]) throw Error("Filme indisponível");
+    return filmes[tipo];
+  }
+  let lista;
+  if (tipo === "busca") {
+    const texto = normalizar(url.searchParams.get("query") || "");
+    lista = Object.values(filmes).filter(f => normalizar(f.title).includes(texto));
+  } else if (tipo.startsWith("genero/")) {
+    const id = Number(tipo.slice(7));
+    lista = Object.values(filmes).filter(f => f.genre_ids.includes(id));
+  } else {
+    lista = listas[tipo].map(id => filmes[id]);
+  }
+  const inicio = (Number(url.searchParams.get("page") || 1) - 1) * 20;
+  return { results: lista.slice(inicio, inicio + 20), total_pages: Math.ceil(lista.length / 20) };
+}
+
 async function consultar(rota, opcoes = {}) {
+  if (modoPages) return consultarPages(rota);
   if (apenasPrevia) throw Error("Servidor não configurado");
   const resposta = await fetch(API + rota, opcoes);
   if (!resposta.ok) throw Error("Serviço indisponível");
@@ -81,7 +112,9 @@ function avisar(texto) {
 
 // Mantém os IDs das versões anteriores e salva uma ficha para uso sem conexão.
 const favoritos = new Set(lerLocal("cinevibe_favoritos", []));
-for (const f of lerLocal("cinevibe_fichas", [])) if (favoritos.has(f.id)) guardarFilme(f);
+for (const f of lerLocal("cinevibe_fichas", [])) {
+  if (favoritos.has(f.id) && (f.trailer || Array.isArray(f.videos) && f.videos.some(v => v.type === "Trailer"))) guardarFilme(f);
+}
 
 function atualizarBotoes() {
   document.querySelectorAll("[data-salvar]").forEach(btn => {

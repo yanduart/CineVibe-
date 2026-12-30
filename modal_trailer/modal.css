@@ -53,7 +53,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .comentario { padding: 18px 0; font-size: 14px; border-top: var(--borda); overflow-wrap: anywhere; }
 .comentario p { margin-top: 9px; white-space: pre-wrap; color: #e1e1ea; }
 .autor { gap: 9px; }
-.autor span { border-radius: 50%; background: #48202b; color: #ff8c97; display: grid; place-items: center; width: 30px; height: 30px; flex: none; font-weight: 800; }
+.autor > span:first-child { border-radius: 50%; background: #48202b; color: #ff8c97; display: grid; place-items: center; width: 30px; height: 30px; flex: none; font-weight: 800; }
 .autor time { margin-left: auto; font-size: 11px; color: var(--cinza); flex: none; }
 .comentario summary, #antigos { font-weight: 600; color: #ff8895; margin-top: 10px; font-size: 13px; }
 @media (max-width: 920px) {
@@ -73,3 +73,25 @@ body:has(dialog[open]) { overflow: hidden; }
   #modal .rodape-form button { padding-inline: 12px; }
   #comentar input[name=nome], #comentar textarea { font-size: 16px; }
 }
+#opcoesTrailer:not(:empty) {
+  display: flex; flex-wrap: wrap; gap: 7px 16px; margin: -6px 0 18px;
+  font-size: 13px; font-weight: 650; color: #ff8b99;
+}
+#opcoesTrailer span { color: var(--cinza); font-weight: 450; }
+#opcoesTrailer a:hover, #opcoesTrailer button:hover, #avaliacoes a:hover { text-decoration: underline; }
+.video-indisponivel { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 18px; text-align: center; }
+#comentarGit { margin: 16px 0 10px; }
+#publicacoes { font-size: 14px; margin-top: 12px; }
+.nota-fonte, .vazio { color: var(--cinza); font-size: 13px; line-height: 1.55; }
+.vazio { padding: 0; border: 0; }
+#avaliacoes { margin-top: 24px; border-top: var(--borda); }
+#avaliacoes h4 { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; font-size: 17px; letter-spacing: -.02em; }
+#avaliacoes h4 span { color: #8ce0d9; font-size: 12px; letter-spacing: .02em; }
+#avaliacoes .nota-fonte { margin-top: 12px; }
+#avaliacoes > .comentario:nth-child(2) { border-top: 0; }
+#avaliacoes .autor .nota { display: flex; gap: 4px; align-items: center; background: none; width: auto; margin-left: auto; color: white; }
+.avaliacao .nota .icone { width: 14px; }
+.avaliacao a, #avaliacoes summary, .mais-opinioes { color: #ff95a1; font-size: 13px; font-weight: 650; }
+.avaliacao a, .mais-opinioes { display: inline-block; margin-top: 9px; }
+#comentar input::placeholder, #comentar textarea::placeholder { color: #a9a8b2; }
+#discussao h3:focus { outline: none; }

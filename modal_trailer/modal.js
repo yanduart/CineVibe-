@@ -27,9 +27,36 @@ modal.addEventListener("close", () => {
   corpo.replaceChildren();
 });
 
-function buscarTrailer(filme) {
-  const videos = (filme.videos?.results || []).filter(v => v.site === "YouTube" && v.type === "Trailer");
-  return (videos.find(v => v.iso_639_1 === "pt") || videos[0])?.key || filme.trailer;
+function videosDoFilme(filme) {
+  const opcoes = new Map();
+  if (/^[\w-]{11}$/.test(filme.trailer || "")) {
+    opcoes.set(filme.trailer, { key: filme.trailer, type: "Trailer", idioma: "pt" });
+  }
+  for (const v of filme.videos || []) {
+    if (/^[\w-]{11}$/.test(v.key)) opcoes.set(v.key, v);
+  }
+  return [...opcoes.values()];
+}
+
+// A página carrega a API do YouTube somente após o espectador pedir um vídeo.
+let apiYouTube;
+function monitorarPlayer(iframe, aoFalhar) {
+  if (!apiYouTube) {
+    apiYouTube = new Promise(resolve => {
+      if (window.YT?.Player) return resolve();
+      window.onYouTubeIframeAPIReady = resolve;
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.onerror = () => { apiYouTube = null; resolve(); };
+      document.head.append(script);
+    });
+  }
+  apiYouTube.then(() => {
+    if (!iframe.isConnected || !window.YT?.Player) return;
+    new YT.Player(iframe, { events: {
+      onError() { if (iframe.isConnected) aoFalhar(); }
+    } });
+  });
 }
 
 async function abrirModal(id, reproduzir = false) {
@@ -47,6 +74,7 @@ async function abrirModal(id, reproduzir = false) {
           <button class="botao principal" id="reproduzir">${icone("play")} Ver trailer</button>
           <button class="botao vidro" data-salvar="${id}">${icone("lista")}<span>Minha lista</span></button>
         </div>
+        <div id="opcoesTrailer"></div>
         <button id="irComentarios">${icone("fala")} Ver comentários</button>
         <p id="sinopse"></p>
         <div id="extras"></div>
@@ -56,14 +84,36 @@ async function abrirModal(id, reproduzir = false) {
 
   const tela = $(".visual-filme");
   const botao = $("#reproduzir");
+  const opcoes = $("#opcoesTrailer");
+  let indice = 0;
+  let carregando = true;
   function exibirMidia() {
-    const chave = buscarTrailer(filme);
-    if (reproduzir && chave && /^[\w-]{11}$/.test(chave)) {
+    const videos = videosDoFilme(filme);
+    const video = videos[indice];
+    opcoes.replaceChildren();
+    botao.disabled = false;
+    if (reproduzir && video) {
       tela.hidden = false;
-      tela.innerHTML = `<iframe title="Trailer de ${escapar(filme.title)}"
-        src="https://www.youtube-nocookie.com/embed/${chave}?autoplay=1&rel=0"
+      const nome = "Trailer";
+      const origem = location.protocol === "file:" ? "" : "&origin=" + encodeURIComponent(location.origin);
+      tela.innerHTML = `<iframe id="playerTrailer" title="${nome} de ${escapar(filme.title)}"
+        src="https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${origem}"
+        referrerpolicy="strict-origin-when-cross-origin"
         allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
       botao.innerHTML = icone("fechar") + "Fechar trailer";
+      opcoes.innerHTML = videos.length > 1 ? '<button id="trocarVideo">Outro trailer</button>' : "";
+      const trocar = $("#trocarVideo");
+      if (trocar) trocar.onclick = () => { indice = (indice + 1) % videos.length; exibirMidia(); };
+      monitorarPlayer($("#playerTrailer"), () => {
+        if (signal.aborted) return;
+        if (indice + 1 < videos.length) {
+          indice++;
+          exibirMidia();
+        } else {
+          tela.innerHTML = '<div class="video-indisponivel">Este trailer não pôde ser reproduzido agora.<button class="botao vidro">Tentar de novo</button></div>';
+          tela.querySelector("button").onclick = () => { indice = 0; exibirMidia(); };
+        }
+      });
     } else {
       const imagem = filme.arte ? `assets/${filme.arte}.jpg` :
         filme.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + filme.backdrop_path : capasLocais.get(id);
@@ -74,8 +124,15 @@ async function abrirModal(id, reproduzir = false) {
         tela.insertAdjacentHTML("beforeend", '<button id="ampliar">' + icone("ampliar") + 'Ver cartaz</button>');
         $("#ampliar").onclick = () => ampliarCartaz(filme);
       }
-      botao.disabled = !chave;
-      botao.innerHTML = chave ? icone("play") + "Ver trailer" : "Sem trailer";
+      if (video) {
+        botao.innerHTML = icone("play") + "Ver trailer";
+      } else if (carregando) {
+        botao.textContent = "Buscando vídeo…";
+        botao.disabled = true;
+      } else {
+        botao.disabled = true;
+        botao.textContent = "Trailer indisponível";
+      }
     }
   }
   function mostrarDados() {
@@ -92,6 +149,7 @@ async function abrirModal(id, reproduzir = false) {
   }
   botao.onclick = () => {
     reproduzir = !reproduzir;
+    indice = 0;
     exibirMidia();
     tela.scrollIntoView({ block: "nearest" });
   };
@@ -103,15 +161,26 @@ async function abrirModal(id, reproduzir = false) {
   abrirComentarios(id, $("#discussao"), signal);
   $("#irComentarios").onclick = () => {
     $("#discussao").scrollIntoView({ block: "start" });
-    $("#comentar input").focus({ preventScroll: true });
+    $("#discussao h3")?.focus({ preventScroll: true });
   };
   try {
     const dados = await consultar("/catalogo/" + id, { signal });
     if (signal.aborted) return;
-    filme = guardarFilme(dados);
+    filme = guardarFilme({ ...dados, release_date: filme.release_date || dados.release_date });
     mostrarDados();
-    if (!reproduzir) exibirMidia();
   } catch {
     // A ficha resumida e a conversa independem da consulta de detalhes.
+  } finally {
+    if (!signal.aborted) {
+      carregando = false;
+      mostrarAvaliacoes(filme);
+      if (!reproduzir) exibirMidia();
+      else if (videosDoFilme(filme).length > 1 && !$("#trocarVideo")) {
+        const trocar = document.createElement("button");
+        trocar.textContent = "Outro trailer";
+        trocar.onclick = () => { indice = 1; exibirMidia(); };
+        opcoes.append(trocar);
+      }
+    }
   }
 }

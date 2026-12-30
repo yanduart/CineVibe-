@@ -13,19 +13,29 @@ Pelo terminal, use `npm start` na raiz do projeto. O servidor usa apenas módulo
 
 ## Usar o catálogo
 
-- Em **Ver todos**, ordene os filmes e carregue mais títulos. A busca por nome consulta todo o catálogo.
+- Em **Ver todos**, ordene os filmes e carregue mais títulos. A busca por nome mostra títulos com trailer.
 - Use o marcador sobre o pôster para salvar um título em **Minha lista** no navegador.
 - Abra o filme para ver a sinopse, os dados da produção, o trailer disponível ou o cartaz ampliado.
-- Em **Comentários**, digite um apelido e a mensagem. Se revelar a história, marque **Contém spoiler**. Os outros leitores podem revelar o texto clicando no aviso.
+- Na versão local com servidor, em **Comentários**, digite um apelido e a mensagem. Se revelar a história, marque **Contém spoiler**. Os outros leitores podem revelar o texto clicando no aviso.
 - Para testar a conversa, abra o mesmo filme em duas janelas. O indicador **Ao vivo** sinaliza uma conexão com o servidor. O histórico é salvo no SQLite.
 
-## Como publicar a versão completa
+## Site público
 
-O endereço público original é [yanduart.github.io/CineVibe-](https://yanduart.github.io/CineVibe-/). O [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) serve os arquivos estáticos. A atualização do catálogo e a conversa entre visitantes usam o servidor Node.js.
+[Abrir CineVibe](https://yanduart.github.io/CineVibe-/)
+
+O fluxo em `.github/workflows/cinevibe.yml` atualiza o [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) a cada seis horas, a cada envio para `main` ou por acionamento manual. O token de leitura do TMDB fica no segredo de Actions `TMDB_TOKEN`. A atualização consulta as listas brasileiras, busca trailers, filtra títulos sem vídeo e reúne pequenos trechos das avaliações creditadas do TMDB em português ou, se necessário, em inglês. O site mantém a publicação anterior quando o processo falha.
+
+O player prioriza trailers brasileiros e tenta outro trailer do mesmo filme em caso de erro informado pelo YouTube. Restrições de região ou de incorporação podem afetar a disponibilidade. A página não redireciona o espectador para uma busca externa.
+
+No site hospedado apenas no Pages, os visitantes podem abrir uma conversa pública pelo botão **Comentar no GitHub**. A confirmação é feita no GitHub. A página procura tópicos abertos com o prefixo `[CineVibe #ID_DO_FILME]` entre os 100 tópicos alterados mais recentemente. Atualiza a conversa ao voltar à aba ou periodicamente. Os comentários do servidor local ficam separados. A seção **Opiniões do público** mostra os trechos assinados do TMDB.
+
+Para atualizar os arquivos do catálogo localmente, use `node atualizar-catalogo.js`.
+
+## Servidor de comentários em tempo real
 
 A forma mais simples de publicar tudo junto é hospedar o repositório em um serviço Node.js com HTTPS, conexões SSE e disco persistente. Use `npm start`, `HOST=0.0.0.0`, a porta fornecida pelo serviço, `TMDB_TOKEN` nas variáveis privadas e `CINEVIBE_DATA` no diretório persistente. Use uma única instância para que todos os espectadores recebam os mesmos eventos. Preserve o banco ao trocar de versão.
 
-Para manter também a interface no GitHub Pages, defina `SERVIDOR` em `config.js` com o endereço HTTPS do servidor seguido de `/api`. No servidor, `SITE_ORIGIN` aceita a origem do site e assume `https://yanduart.github.io`. Publique somente os arquivos públicos e mantenha o encaminhamento dos eventos sem buffer. Sem servidor, o site mostra uma prévia local, com datas que podem estar desatualizadas.
+Para manter também a interface no GitHub Pages, defina `SERVIDOR` em `config.js` com o endereço HTTPS do servidor seguido de `/api`. No servidor, `SITE_ORIGIN` aceita a origem do site e assume `https://yanduart.github.io`. Publique somente os arquivos públicos e mantenha o encaminhamento dos eventos sem buffer. Ao abrir o arquivo HTML direto do disco, só a prévia local fica disponível.
 
 ### Operação
 

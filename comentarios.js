@@ -1,6 +1,85 @@
+function mostrarAvaliacoes(filme) {
+  const area = $("#avaliacoes");
+  const lista = filme.avaliacoes || [];
+  const url = `https://www.themoviedb.org/movie/${filme.id}/reviews`;
+  const item = a => `<article class="comentario avaliacao">
+    <div class="autor">
+      <span aria-hidden="true">${escapar([...a.autor][0].toUpperCase())}</span>
+      <b>${escapar(a.autor)}</b>${a.nota != null ? nota({ vote_average: Number(a.nota) }) : ""}
+    </div>
+    <p lang="${a.idioma === "en" ? "en" : "pt"}">${escapar(a.trecho)}</p>
+    <a href="https://www.themoviedb.org/review/${encodeURIComponent(a.id)}" target="_blank" rel="noopener noreferrer">Ler no TMDB ↗</a>
+  </article>`;
+  area.innerHTML = `<h4>Opiniões do público <span>TMDB${lista[0]?.idioma === "en" ? " · Em inglês" : ""}</span></h4>
+    ${lista.length ? lista.slice(0, 2).map(item).join("") : '<p class="nota-fonte">Nenhuma avaliação disponível para este filme.</p>'}
+    ${lista.length > 2 ? `<details><summary>Mais opiniões</summary>${lista.slice(2).map(item).join("")}</details>` : ""}
+    <a class="mais-opinioes" href="${url}" target="_blank" rel="noopener noreferrer">Ver avaliações no TMDB ↗</a>`;
+}
+
+// No GitHub Pages, cada filme pode ter uma conversa pública no repositório.
+// O visitante confirma a publicação no próprio GitHub. O site só faz leituras.
+let cacheConversas;
+async function conversasPublicas(forcar) {
+  if (!forcar && cacheConversas?.ate > Date.now()) return cacheConversas.dados;
+  const res = await fetch("https://api.github.com/repos/yanduart/CineVibe-/issues?state=open&sort=updated&per_page=100");
+  if (!res.ok) throw Error("Conversas indisponíveis");
+  const dados = (await res.json()).filter(t => !t.pull_request && !t.locked);
+  cacheConversas = { dados, ate: Date.now() + 90000 };
+  return dados;
+}
+
+function abrirConversaPublica(id, area, signal) {
+  const prefixo = `[CineVibe #${id}]`;
+  const titulo = prefixo + " " + acervo.get(id).title;
+  const base = "https://github.com/yanduart/CineVibe-/issues";
+  area.innerHTML = `<h3 tabindex="-1">Comentários</h3>
+    <div id="publicacoes" aria-live="polite"></div>
+    <a id="comentarGit" class="botao vidro" href="${base}?q=${encodeURIComponent(titulo)}" target="_blank" rel="noopener">Ver no GitHub ↗</a>
+    <p class="nota-fonte">Conversa pública do CineVibe. Para participar, entre no GitHub e confirme sua mensagem lá.</p>`;
+  const feed = $("#publicacoes");
+  const link = $("#comentarGit");
+  let carregando = false;
+  let anterior = 0;
+  async function ler(forcar = false) {
+    if (carregando || signal.aborted || document.hidden || Date.now() - anterior < 5000) return;
+    carregando = true;
+    anterior = Date.now();
+    try {
+      const todos = await conversasPublicas(forcar);
+      if (signal.aborted) return;
+      const topico = todos.find(t => t.title.startsWith(prefixo));
+      if (!topico) {
+        link.href = base + "/new?title=" + encodeURIComponent(titulo);
+        link.textContent = "Comentar no GitHub ↗";
+        return;
+      }
+      link.href = base + "/" + topico.number + "#new_comment_field";
+      link.textContent = "Responder no GitHub ↗";
+      let mensagens = [topico];
+      if (topico.comments) {
+        const res = await fetch(`https://api.github.com/repos/yanduart/CineVibe-/issues/${topico.number}/comments?per_page=100&page=${Math.ceil(topico.comments / 100)}`, { signal });
+        if (!res.ok) throw Error("Comentários indisponíveis");
+        mensagens.push(...await res.json());
+      }
+      if (signal.aborted) return;
+      feed.innerHTML = mensagens.filter(m => m.body).slice(-8).reverse().map(m => `
+        <article class="comentario"><b>${escapar(m.user?.login)}</b>
+        <p>${escapar(m.body.slice(0, 600))}${m.body.length > 600 ? "…" : ""}</p></article>`).join("");
+    } catch {
+      if (!signal.aborted && !feed.children.length) feed.textContent = "Consulte a conversa diretamente no GitHub.";
+    } finally { carregando = false; }
+  }
+  ler();
+  window.addEventListener("focus", () => ler(true), { signal });
+  const timer = setInterval(() => ler(true), 150000);
+  signal.addEventListener("abort", () => clearInterval(timer), { once: true });
+}
+
 function abrirComentarios(filme, painel, signal) {
-  painel.innerHTML = `
-    <div class="cabeca-discussao"><h3>Comentários <span id="total"></span></h3>
+  painel.innerHTML = '<div id="conversa"></div><div id="avaliacoes" aria-live="polite"></div>';
+  if (modoPages) return abrirConversaPublica(filme, $("#conversa"), signal);
+  $("#conversa").innerHTML = `
+    <div class="cabeca-discussao"><h3 tabindex="-1">Comentários <span id="total"></span></h3>
       <span id="conexao" role="status">Conectando</span>
     </div>
     <form id="comentar">
@@ -76,7 +155,7 @@ function abrirComentarios(filme, painel, signal) {
     contador.textContent = total;
     antigos.hidden = !dados.mais;
     dados.itens.forEach(item => mostrar(item, false));
-    if (!total) feed.innerHTML = `<div class="vazio">${icone("fala")}<p>Comece a conversa sobre este filme.</p></div>`;
+    if (!total) feed.innerHTML = '<div class="vazio">Seja o primeiro a comentar no CineVibe.</div>';
     conexao(true);
   });
   canal.addEventListener("comentario", evento => mostrar(JSON.parse(evento.data), true));

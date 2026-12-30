@@ -1,4 +1,5 @@
-// No GitHub Pages, informe a URL pública completa, incluindo o caminho /api e sem a barra final.
+// Se o servidor Node estiver hospedado à parte, use sua URL HTTPS com /api no final.
 const SERVIDOR = "";
 const API = SERVIDOR || "./api";
-const apenasPrevia = location.protocol === "file:" || (!SERVIDOR && location.hostname.endsWith(".github.io"));
+const modoPages = !SERVIDOR && location.hostname.endsWith(".github.io");
+const apenasPrevia = location.protocol === "file:" || modoPages;
