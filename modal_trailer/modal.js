@@ -29,13 +29,24 @@ modal.addEventListener("close", () => {
 
 function videosDoFilme(filme) {
   const opcoes = new Map();
-  if (/^[\w-]{11}$/.test(filme.trailer || "")) {
-    opcoes.set(filme.trailer, { key: filme.trailer, type: "Trailer", idioma: "pt" });
-  }
   for (const v of filme.videos || []) {
-    if (/^[\w-]{11}$/.test(v.key)) opcoes.set(v.key, v);
+    if (v.type === "Trailer" && /^[\w-]{11}$/.test(v.key)) opcoes.set(v.key, v);
+  }
+  // Os destaques têm também uma opção brasileira disponível durante o carregamento.
+  if (/^[\w-]{11}$/.test(filme.trailer || "") && !opcoes.has(filme.trailer)) {
+    opcoes.set(filme.trailer, { key: filme.trailer, type: "Trailer", idioma: "pt", pais: "BR" });
   }
   return [...opcoes.values()];
+}
+
+const idiomas = new Intl.DisplayNames(["pt-BR"], { type: "language" });
+function rotuloTrailer(video) {
+  if (video.idioma === "pt") {
+    const regiao = video.pais === "BR" ? "PT-BR" : video.pais === "PT" ? "PT-PT" : "PT";
+    return (video.versao || "Português") + " · " + regiao;
+  }
+  const nome = /^[a-z]{2,3}$/.test(video.idioma) && idiomas.of(video.idioma);
+  return nome ? nome[0].toUpperCase() + nome.slice(1) : "Idioma não informado";
 }
 
 // A página carrega a API do YouTube somente após o espectador pedir um vídeo.
@@ -87,6 +98,39 @@ async function abrirModal(id, reproduzir = false) {
   const opcoes = $("#opcoesTrailer");
   let indice = 0;
   let carregando = true;
+  function exibirOpcoes(videos) {
+    opcoes.replaceChildren();
+    const video = videos[indice];
+    if (!video) return;
+    if (videos.length > 1) {
+      const versoes = document.createElement("select");
+      versoes.id = "versaoTrailer";
+      versoes.setAttribute("aria-label", "Escolher versão do trailer");
+      const nomes = videos.map(rotuloTrailer);
+      nomes.forEach((nome, i) => {
+        const repetido = nomes.indexOf(nome) !== nomes.lastIndexOf(nome);
+        const numero = nomes.slice(0, i + 1).filter(n => n === nome).length;
+        versoes.add(new Option(repetido ? nome + " (" + numero + ")" : nome, i));
+      });
+      versoes.selectedIndex = indice;
+      versoes.onchange = () => {
+        indice = versoes.selectedIndex;
+        exibirMidia();
+        $("#versaoTrailer")?.focus({ preventScroll: true });
+      };
+      opcoes.append(versoes);
+    } else {
+      const texto = document.createElement("span");
+      texto.textContent = rotuloTrailer(video);
+      opcoes.append(texto);
+    }
+    if (video.idioma !== "pt") {
+      const aviso = document.createElement("small");
+      aviso.textContent = "Legendas em português quando disponíveis no YouTube.";
+      opcoes.append(aviso);
+    }
+  }
+
   function exibirMidia() {
     const videos = videosDoFilme(filme);
     const video = videos[indice];
@@ -94,16 +138,16 @@ async function abrirModal(id, reproduzir = false) {
     botao.disabled = false;
     if (reproduzir && video) {
       tela.hidden = false;
-      const nome = "Trailer";
+      const nome = "Trailer " + rotuloTrailer(video);
+      const legendas = video.idioma === "pt" ? "" : "&cc_load_policy=1";
+      tela.dataset.video = video.key;
       const origem = location.protocol === "file:" ? "" : "&origin=" + encodeURIComponent(location.origin);
       tela.innerHTML = `<iframe id="playerTrailer" title="${nome} de ${escapar(filme.title)}"
-        src="https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${origem}"
+        src="https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&hl=pt-BR&cc_lang_pref=pt${legendas}${origem}"
         referrerpolicy="strict-origin-when-cross-origin"
         allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
       botao.innerHTML = icone("fechar") + "Fechar trailer";
-      opcoes.innerHTML = videos.length > 1 ? '<button id="trocarVideo">Outro trailer</button>' : "";
-      const trocar = $("#trocarVideo");
-      if (trocar) trocar.onclick = () => { indice = (indice + 1) % videos.length; exibirMidia(); };
+      exibirOpcoes(videos);
       monitorarPlayer($("#playerTrailer"), () => {
         if (signal.aborted) return;
         if (indice + 1 < videos.length) {
@@ -174,12 +218,14 @@ async function abrirModal(id, reproduzir = false) {
     if (!signal.aborted) {
       carregando = false;
       mostrarAvaliacoes(filme);
-      if (!reproduzir) exibirMidia();
-      else if (videosDoFilme(filme).length > 1 && !$("#trocarVideo")) {
-        const trocar = document.createElement("button");
-        trocar.textContent = "Outro trailer";
-        trocar.onclick = () => { indice = 1; exibirMidia(); };
-        opcoes.append(trocar);
+      const videos = videosDoFilme(filme);
+      const atual = videos.findIndex(v => v.key === tela.dataset.video);
+      if (!reproduzir || atual === -1) {
+        indice = 0;
+        exibirMidia();
+      } else {
+        indice = atual;
+        exibirOpcoes(videos);
       }
     }
   }

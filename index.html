@@ -82,9 +82,16 @@
   <noscript>Ative o JavaScript para navegar pelo CineVibe.</noscript>
   <footer class="largura">
     <a class="marca" href="#inicio"><img src="assets/cinevibe.svg" width="32" height="32" alt="">Cine<span>Vibe</span></a>
-    <p>Dados e imagens do <a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank">TMDB</a>.<br>
-      <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
-    </p>
+    <section class="creditos" aria-labelledby="tituloCreditos">
+      <div class="fonte-dados">
+        <h2 id="tituloCreditos">Créditos</h2>
+        <span>Dados e imagens</span>
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" aria-label="Visitar o TMDB">
+          <img src="assets/tmdb.svg" alt="TMDB" width="88">
+        </a>
+      </div>
+      <p lang="en">This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
+    </section>
   </footer>
   <dialog id="modal" aria-labelledby="tituloModal">
     <button class="redondo" id="modalFechar" aria-label="Fechar detalhes" autofocus><svg class="icone"><use href="#i-fechar"/></svg></button>

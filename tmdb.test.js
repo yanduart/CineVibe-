@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { selecionarVideos, resumirAvaliacoes } = require("./tmdb");
+const { selecionarVideos, resumirAvaliacoes, completarAvaliacoes } = require("./tmdb");
 const catalogo = require("./catalogo-publico.json");
 
 test("Prioriza trailer brasileiro e mantém as alternativas válidas sem duplicação", () => {
@@ -17,6 +17,21 @@ test("Prioriza trailer brasileiro e mantém as alternativas válidas sem duplica
   assert.deepEqual(selecionarVideos([]), []);
 });
 
+test("Dá preferência à dublagem brasileira, à versão legendada e ao idioma informado", () => {
+  const video = { type: "Trailer", site: "YouTube", iso_639_1: "pt", iso_3166_1: "BR" };
+  const lista = selecionarVideos([
+    { ...video, key: "11111111111", name: "Trailer oficial" },
+    { ...video, key: "22222222222", name: "Trailer oficial 2 (leg)" },
+    { ...video, key: "33333333333", name: "Trailer português", iso_3166_1: "PT" },
+    { ...video, key: "44444444444", name: "Official Trailer", iso_639_1: "en", iso_3166_1: "US" },
+    { ...video, key: "44444444444", name: "Trailer final Dublado" }
+  ]);
+  assert.deepEqual(lista.map(v => v.key), ["44444444444", "22222222222", "11111111111", "33333333333"]);
+  assert.equal(lista[0].versao, "Dublado");
+  assert.equal(lista[1].versao, "Legendado");
+  assert.equal(lista[2].versao, "");
+});
+
 test("Atribui trechos curtos aos autores e não inventa opiniões ausentes", () => {
   const exemplo = { author: "Ana", id: "a".repeat(24), content: "<b>Texto</b> " + "teste ".repeat(40) };
   const [resumo] = resumirAvaliacoes({ results: [exemplo] }, "pt");
@@ -25,6 +40,17 @@ test("Atribui trechos curtos aos autores e não inventa opiniões ausentes", () 
   assert.equal(resumo.trecho.split(" ").length, 24);
   assert.equal(resumo.trecho.includes("<"), false);
   assert.deepEqual(resumirAvaliacoes({ results: [] }, "pt"), []);
+});
+
+test("Exibe até cinco opiniões em ordem, priorizando português e evitando repetições", () => {
+  const criar = i => ({ id: String(i).padStart(24, "0"), author: "Autor " + i, content: "Opinião " + i });
+  const portugues = resumirAvaliacoes({ results: [1, 2].map(criar) }, "pt");
+  const ingles = { results: [2, 3, 4, 5, 6, 7].map(criar) };
+  const lista = completarAvaliacoes(portugues, ingles);
+  assert.deepEqual(lista.map(a => a.autor), ["Autor 1", "Autor 2", "Autor 3", "Autor 4", "Autor 5"]);
+  assert.deepEqual(lista.map(a => a.idioma), ["pt", "pt", "en", "en", "en"]);
+  assert.deepEqual(completarAvaliacoes(portugues, null), portugues);
+  assert.deepEqual(completarAvaliacoes([], null), []);
 });
 
 test("Os filmes do catálogo publicado têm ficha e apenas referências válidas de mídia e avaliação", () => {
@@ -38,6 +64,7 @@ test("Os filmes do catálogo publicado têm ficha e apenas referências válidas
       assert.equal(video.type, "Trailer");
       assert.match(video.key, /^[\w-]{11}$/);
     }
+    assert.ok(filme.avaliacoes.length <= 5);
     for (const autor of filme.avaliacoes) assert.match(autor.id, /^[a-f0-9]{24}$/i);
   }
 });

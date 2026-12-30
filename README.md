@@ -25,9 +25,9 @@ Pelo terminal, use `npm start` na raiz do projeto. O servidor usa apenas módulo
 
 O fluxo em `.github/workflows/cinevibe.yml` atualiza o [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) a cada seis horas, a cada envio para `main` ou por acionamento manual. O token de leitura do TMDB fica no segredo de Actions `TMDB_TOKEN`. A atualização consulta as listas brasileiras, busca trailers, filtra títulos sem vídeo e reúne pequenos trechos das avaliações creditadas do TMDB em português ou, se necessário, em inglês. O site mantém a publicação anterior quando o processo falha.
 
-O player prioriza trailers brasileiros e tenta outro trailer do mesmo filme em caso de erro informado pelo YouTube. Restrições de região ou de incorporação podem afetar a disponibilidade. A página não redireciona o espectador para uma busca externa.
+O player prioriza trailers brasileiros dublados e legendados, permite selecionar outra versão dentro do site e tenta outro trailer do mesmo filme em caso de erro informado pelo YouTube. Restrições de região ou de incorporação podem afetar a disponibilidade. A página não redireciona o espectador para uma busca externa.
 
-No site hospedado apenas no Pages, os visitantes podem abrir uma conversa pública pelo botão **Comentar no GitHub**. A confirmação é feita no GitHub. A página procura tópicos abertos com o prefixo `[CineVibe #ID_DO_FILME]` entre os 100 tópicos alterados mais recentemente. Atualiza a conversa ao voltar à aba ou periodicamente. Os comentários do servidor local ficam separados. A seção **Opiniões do público** mostra os trechos assinados do TMDB.
+A seção **Opiniões do público** mostra até cinco trechos, primeiro em português e depois em inglês, com um único botão para a lista de avaliações do TMDB.
 
 Para atualizar os arquivos do catálogo localmente, use `node atualizar-catalogo.js`.
 
@@ -42,4 +42,4 @@ Para manter também a interface no GitHub Pages, defina `SERVIDOR` em `config.js
 - A pasta `.dados` contém o banco por padrão. Faça cópias de segurança e mantenha tanto ela quanto `.env` fora da publicação. O servidor local serve apenas arquivos públicos especificados em `servidor.js`.
 - Os apelidos são livres. As mensagens são visíveis a quem abrir o mesmo filme. Há limites de tamanho e de frequência por IP, sem cadastro ou moderação automática. Atrás de proxy, configure limites por visitante na infraestrutura. Antes de abrir ao público, defina uma rotina de moderação.
 - O catálogo do TMDB é consultado em português com cache de cinco minutos. Os vídeos disponíveis são reproduzidos pelo YouTube. O modo offline mantém os arquivos da interface já visitados e exclui as consultas da API e as mensagens.
-- Créditos das imagens e dados de cinema para [The Movie Database](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB. A fonte DM Sans acompanha a licença em `assets/OFL.txt`.
+- Créditos das imagens e dados de cinema para [The Movie Database](https://www.themoviedb.org/). This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. O [logo oficial do TMDB](https://www.themoviedb.org/about/logos-attribution) está em `assets/tmdb.svg`. A fonte DM Sans acompanha a licença em `assets/OFL.txt`.

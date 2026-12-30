@@ -152,7 +152,13 @@ nav details[open] svg { transform: rotate(180deg); }
 #mais { margin: 25px auto; }
 footer { display: flex; justify-content: space-between; gap: 20px; align-items: center; border-top: var(--borda); padding: 32px 0; margin-top: 60px; font-size: 12px; text-align: right; }
 footer .marca { font-size: 22px; color: white; }
-footer p a { color: #8ce0d9; font-weight: 700; }
+.creditos { max-width: 640px; }
+.fonte-dados { display: flex; gap: 11px; align-items: center; justify-content: flex-end; }
+.fonte-dados h2 { color: #f3f3f7; font-weight: 700; font-size: 15px; letter-spacing: -.02em; }
+.fonte-dados span { padding-left: 11px; border-left: var(--borda); font-size: 13px; }
+.fonte-dados a { display: flex; align-items: center; min-height: 36px; }
+.fonte-dados img { width: 88px; height: auto; }
+.creditos p { color: #c4c5d0; font-size: 13px; line-height: 1.6; text-wrap: balance; }
 #aviso:not(:empty) { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #272832; border: var(--borda); padding: 12px 20px; border-radius: 12px; z-index: 9; text-align: center; width: max-content; max-width: 90vw; }
 
 @media (max-width: 1150px) {
@@ -228,7 +234,9 @@ footer p a { color: #8ce0d9; font-weight: 700; }
   .fileira .cartao { flex-basis: 34%; }
   .abrir strong { font-size: 15px; margin-top: 10px; }
   .abrir small { font-size: 12px; }
-  footer { flex-direction: column; text-align: center; margin-top: 30px; }
+  footer { flex-direction: column; text-align: center; margin-top: 30px; gap: 12px; }
+  .fonte-dados { justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .fonte-dados span { padding-left: 8px; }
 }
 @media (max-width: 540px) {
   .grade { grid-template-columns: repeat(2,minmax(0,1fr)); }

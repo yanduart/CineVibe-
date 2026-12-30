@@ -1,9 +1,9 @@
-const CACHE = "cinevibe-v4";
+const CACHE = "cinevibe-v5";
 const BASE = new URL("./", self.location);
 const ARQUIVOS = [
   "./", "./index.html", "./style.css", "./script.js", "./config.js", "./pwa.js",
   "./filmes-core.js", "./catalogo-publico.json", "./catalogo-local.js", "./modal_trailer/modal.js", "./modal_trailer/modal.css",
-  "./comentarios.js", "./assets/dm-sans.woff2", "./assets/cinevibe.svg", "./assets/duna.jpg", "./assets/duna.png",
+  "./comentarios.js", "./assets/dm-sans.woff2", "./assets/cinevibe.svg", "./assets/tmdb.svg", "./assets/duna.jpg", "./assets/duna.png",
   "./favicons/favicon3/site.webmanifest"
 ];
 
@@ -11,7 +11,7 @@ self.addEventListener("install", evento => {
   evento.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", evento => {
-  evento.waitUntil(Promise.all(["cinevibe-v1", "cinevibe-v2", "cinevibe-v3"].map(nome => caches.delete(nome)))
+  evento.waitUntil(Promise.all(["cinevibe-v1", "cinevibe-v2", "cinevibe-v3", "cinevibe-v4"].map(nome => caches.delete(nome)))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", evento => {

@@ -35,7 +35,7 @@ const destaques = [
   },
   {
     id: 569094, arte: "aranhaverso", title: "Homem-Aranha: Através do Aranhaverso", release_date: "2023-06-01",
-    vote_average: 8.3, runtime: 140, genre_ids: [16, 28, 12], trailer: "frJyVXO1XWc",
+    vote_average: 8.3, runtime: 140, genre_ids: [16, 28, 12], trailer: "LZBlXkDvhh4",
     overview: "Miles Morales reencontra Gwen Stacy e atravessa o multiverso. Uma nova missão o coloca em conflito com outros heróis pelo destino de sua família."
   }
 ];

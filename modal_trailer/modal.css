@@ -78,10 +78,14 @@ body:has(dialog[open]) { overflow: hidden; }
   font-size: 13px; font-weight: 650; color: #ff8b99;
 }
 #opcoesTrailer span { color: var(--cinza); font-weight: 450; }
-#opcoesTrailer a:hover, #opcoesTrailer button:hover, #avaliacoes a:hover { text-decoration: underline; }
+#opcoesTrailer select {
+  max-width: 100%; min-height: 38px; padding: 6px 12px; color: #f3f3f7;
+  font: inherit; border: var(--borda); border-radius: 9px; background: var(--painel);
+}
+#opcoesTrailer small { width: 100%; color: var(--cinza); font-size: 13px; font-weight: 450; }
 .video-indisponivel { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 18px; text-align: center; }
-#comentarGit { margin: 16px 0 10px; }
-#publicacoes { font-size: 14px; margin-top: 12px; }
+#conversa:empty + #avaliacoes { margin-top: 0; border-top: 0; }
+#conversa:empty + #avaliacoes h4 { margin: 0 36px 16px 0; }
 .nota-fonte, .vazio { color: var(--cinza); font-size: 13px; line-height: 1.55; }
 .vazio { padding: 0; border: 0; }
 #avaliacoes { margin-top: 24px; border-top: var(--borda); }
@@ -91,7 +95,7 @@ body:has(dialog[open]) { overflow: hidden; }
 #avaliacoes > .comentario:nth-child(2) { border-top: 0; }
 #avaliacoes .autor .nota { display: flex; gap: 4px; align-items: center; background: none; width: auto; margin-left: auto; color: white; }
 .avaliacao .nota .icone { width: 14px; }
-.avaliacao a, #avaliacoes summary, .mais-opinioes { color: #ff95a1; font-size: 13px; font-weight: 650; }
-.avaliacao a, .mais-opinioes { display: inline-block; margin-top: 9px; }
+.idioma-opiniao { display: block; margin-top: 8px; color: var(--cinza); }
+.mais-opinioes { margin-top: 12px; }
 #comentar input::placeholder, #comentar textarea::placeholder { color: #a9a8b2; }
 #discussao h3:focus { outline: none; }

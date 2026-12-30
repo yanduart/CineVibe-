@@ -10,18 +10,30 @@ async function consultarTMDB(caminho, params = {}) {
   return resposta.json();
 }
 
+function classificarVideo(v) {
+  const idioma = v.iso_639_1 || "";
+  const pais = v.iso_3166_1 || "";
+  const nome = v.name || "";
+  let versao = "";
+  if (idioma === "pt") {
+    if (/\b(dub|dublad[oa]s?)\b/i.test(nome)) versao = "Dublado";
+    else if (/\b(leg|legendad[oa]s?)\b/i.test(nome)) versao = "Legendado";
+  }
+  const prioridade = (idioma === "pt" ? 100 : 0) + (idioma === "pt" && pais === "BR" ? 30 : 0)
+    + (versao === "Dublado" ? 20 : versao === "Legendado" ? 10 : 0) + (v.official ? 5 : 0);
+  return { key: v.key, type: v.type, idioma, pais, versao, prioridade };
+}
+
 function selecionarVideos(videos) {
   const unicos = new Map();
-  function prioridade(v) {
-    return (v.iso_639_1 === "pt" ? 20 : 0)
-      + (v.iso_3166_1 === "BR" ? 10 : 0) + (v.official ? 5 : 0);
-  }
   for (const v of videos) {
     if (v.site !== "YouTube" || !/^[\w-]{11}$/.test(v.key) || v.type !== "Trailer") continue;
-    if (!unicos.has(v.key)) unicos.set(v.key, v);
+    const video = classificarVideo(v);
+    const anterior = unicos.get(video.key);
+    if (!anterior || video.prioridade > anterior.prioridade) unicos.set(video.key, video);
   }
-  return [...unicos.values()].sort((a,b) => prioridade(b) - prioridade(a))
-    .slice(0, 8).map(({key,type,iso_639_1}) => ({ key, type, idioma: iso_639_1 }));
+  return [...unicos.values()].sort((a,b) => b.prioridade - a.prioridade)
+    .slice(0, 8).map(({ prioridade, ...video }) => video);
 }
 
 function resumirAvaliacoes(dados, idioma) {
@@ -35,23 +47,32 @@ function resumirAvaliacoes(dados, idioma) {
     });
 }
 
+function completarAvaliacoes(portugues, ingles) {
+  const lista = [...portugues, ...resumirAvaliacoes(ingles, "en")];
+  return lista.filter((item, i) => lista.findIndex(a => a.id === item.id) === i).slice(0, 5);
+}
+
 async function obterFilme(id) {
-  const filme = await consultarTMDB("movie/" + id, {
-    append_to_response: "videos,reviews", include_video_language: "pt,en,null"
-  });
-  let videos = selecionarVideos(filme.videos?.results || []);
+  // A lista multilíngue pode omitir vídeos brasileiros. Junte a consulta regional antes de ordenar.
+  const [filme, brasileiros] = await Promise.all([
+    consultarTMDB("movie/" + id, {
+      append_to_response: "videos,reviews", include_video_language: "pt,en,null"
+    }),
+    consultarTMDB("movie/" + id + "/videos", { language: "pt-BR" }).catch(() => null)
+  ]);
+  const opcoes = [...(brasileiros?.results || []), ...(filme.videos?.results || [])];
+  let videos = selecionarVideos(opcoes);
   const idioma = filme.original_language;
   const avaliacoes = resumirAvaliacoes(filme.reviews, "pt");
   const outroIdioma = idioma && !["pt","en"].includes(idioma) && !videos.length;
   const [originais, ingles] = await Promise.all([
     outroIdioma ? consultarTMDB(`movie/${id}/videos`, { language: idioma }).catch(() => null) : null,
-    !avaliacoes.length ? consultarTMDB(`movie/${id}/reviews`, { language: "en-US" }).catch(() => null) : null
+    avaliacoes.length < 5 ? consultarTMDB(`movie/${id}/reviews`, { language: "en-US" }).catch(() => null) : null
   ]);
-  if (originais) videos = selecionarVideos([...(filme.videos?.results || []), ...originais.results]);
-  if (ingles) avaliacoes.push(...resumirAvaliacoes(ingles, "en"));
+  if (originais) videos = selecionarVideos([...opcoes, ...originais.results]);
   const { title, overview, poster_path, backdrop_path, release_date, vote_average, runtime, budget, revenue } = filme;
   return { id: filme.id, title, overview, poster_path, backdrop_path, release_date, vote_average, runtime, budget, revenue,
-    genre_ids: filme.genres.map(g => g.id), videos, avaliacoes };
+    genre_ids: filme.genres.map(g => g.id), videos, avaliacoes: completarAvaliacoes(avaliacoes, ingles) };
 }
 
-module.exports = { consultarTMDB, obterFilme, selecionarVideos, resumirAvaliacoes };
+module.exports = { consultarTMDB, obterFilme, selecionarVideos, resumirAvaliacoes, completarAvaliacoes };
