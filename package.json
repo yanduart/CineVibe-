@@ -1,0 +1,10 @@
+{
+  "name": "cinevibe",
+  "version": "2.0.0",
+  "private": true,
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "start": "node --experimental-sqlite servidor.js",
+    "test": "node --experimental-sqlite --test"
+  }
+}

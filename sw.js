@@ -1,38 +1,32 @@
-const CACHE_NOME = "cinevibe-v1";
+const CACHE = "cinevibe-v3";
+const BASE = new URL("./", self.location);
 const ARQUIVOS = [
-  "/",
-  "/index.html",
-  "/style.css",
-  "/script.js",
-  "/filmes-core.js",
-  "/filmes_lacamentos/upcoming.html",
-  "/filmes_lacamentos/upcoming.css",
-  "/filmes_lacamentos/upcoming.js",
-  "/modal_trailer/modal.css",
-  "/modal_trailer/modal.js"
+  "./", "./index.html", "./style.css", "./script.js", "./config.js", "./pwa.js",
+  "./filmes-core.js", "./catalogo-local.js", "./modal_trailer/modal.js", "./modal_trailer/modal.css",
+  "./comentarios.js", "./assets/dm-sans.woff2", "./assets/cinevibe.svg", "./assets/duna.jpg", "./assets/duna.png",
+  "./favicons/favicon3/site.webmanifest"
 ];
 
-// Instalação: salva os arquivos no cache
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NOME).then((cache) => cache.addAll(ARQUIVOS))
-  );
+self.addEventListener("install", evento => {
+  evento.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });
-
-// Busca: se offline, serve do cache
-self.addEventListener("fetch", (e) => {
-  e.respondWith(
-    caches.match(e.request).then((res) => res || fetch(e.request))
-  );
+self.addEventListener("activate", evento => {
+  evento.waitUntil(Promise.all(["cinevibe-v1", "cinevibe-v2"].map(nome => caches.delete(nome)))
+    .then(() => self.clients.claim()));
 });
-
-// Ativação: limpa caches antigos
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((nomes) =>
-      Promise.all(
-        nomes.filter((n) => n !== CACHE_NOME).map((n) => caches.delete(n))
-      )
-    )
-  );
+self.addEventListener("fetch", evento => {
+  const req = evento.request;
+  if (req.method !== "GET" || !req.url.startsWith(BASE.href)) return;
+  const caminho = req.url.slice(BASE.href.length);
+  if (!ARQUIVOS.includes("./" + caminho) && !caminho.startsWith("assets/")) return;
+  evento.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const resposta = await fetch(req);
+      if (resposta.ok) await cache.put(req, resposta.clone());
+      return resposta;
+    } catch {
+      return (await cache.match(req)) || Response.error();
+    }
+  })());
 });

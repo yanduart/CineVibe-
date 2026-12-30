@@ -1,120 +1,75 @@
-/* Modal */
-.modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.85);
-  z-index: 1000;
-  overflow-y: auto;
-  padding: 40px 20px;
+body:has(dialog[open]) { overflow: hidden; }
+#modal {
+  width: min(1110px, 94vw); max-width: none; max-height: 90dvh; padding: 0;
+  border: var(--borda); background: var(--painel); border-radius: 20px;
+  color: inherit; box-shadow: 0 30px 110px #000a; overscroll-behavior: contain;
 }
-
-.modal.ativo {
-  display: block;
+#modal::backdrop { background: #030409d9; backdrop-filter: blur(8px); }
+#modalFechar { position: absolute; top: 14px; right: 14px; z-index: 2; width: 36px; height: 36px; background: #07080ed6; }
+#modalFechar:hover { background: #383942; }
+#modalCorpo { display: grid; grid-template-columns: minmax(0,1.46fr) minmax(365px,1fr); }
+.detalhes { background: #101117; }
+.visual-filme { position: relative; aspect-ratio: 16/9; background: #090a0e; }
+.visual-filme img, .visual-filme iframe { width: 100%; aspect-ratio: 16/9; display: block; border: 0; object-fit: cover; }
+.dados-filme, #discussao { padding: clamp(20px, 2.2vw, 32px); }
+.dados-filme h2 { font-size: 31px; margin-bottom: 12px; }
+.dados-filme .acoes { margin: 21px 0; }
+#modal .botao { min-height: 43px; padding-inline: 16px; font-size: 14px; }
+#modal .botao svg { width: 18px; }
+#irComentarios { display: none; }
+#ampliar {
+  position: absolute; display: flex; align-items: center; gap: 7px; bottom: 16px; left: 18px; font-size: 13px;
+  background: #07080ec9; border-radius: 8px; border: var(--borda); padding: 8px 12px; font-weight: 600;
 }
-
-.modal-conteudo {
-  background-color: #ffffff;
-  max-width: 800px;
-  margin: 0 auto;
-  position: relative;
-  overflow: hidden;
-  border-radius: 4px;
+#ampliar .icone { width: 16px; height: 16px; }
+#ampliar:hover { background: #14151d; }
+#ampliado { padding: 0; border: none; background: #15161e; border-radius: 12px; color: white; }
+#ampliado .redondo { position: absolute; top: 10px; right: 10px; background: #0a0b10d9; }
+#ampliado img { max-height: 92dvh; max-width: 92vw; cursor: zoom-out; }
+#ampliado p { padding: 80px 20px; }
+#sinopse { color: #d1d1d8; font-size: 15px; line-height: 1.65; }
+#extras { margin-top: 16px; font-size: 14px; color: var(--cinza); }
+#extras summary { color: #eee; font-weight: 650; margin-bottom: 8px; }
+#discussao { border-left: var(--borda); overflow-y: auto; max-height: 89dvh; }
+.cabeca-discussao, .rodape-form, .rodape-form label, .autor, #conexao { display: flex; align-items: center; }
+.cabeca-discussao, .rodape-form { justify-content: space-between; }
+.cabeca-discussao { padding-right: 40px; margin-bottom: 25px; }
+.cabeca-discussao h3 { font-size: 21px; }
+#total { color: var(--cinza); font-size: 15px; font-weight: 550; }
+#conexao { gap: 5px; color: var(--cinza); font-size: 12px; }
+#conexao.ao-vivo { color: #78e5b8; }
+#conexao::before { width: 7px; height: 7px; border-radius: 50%; content: ""; background: currentColor; }
+#comentar input[name=nome], #comentar textarea {
+  width: 100%; display: block; border: var(--borda); border-radius: 10px; padding: 12px;
+  font-size: 14px; margin-bottom: 12px; background: #0d0e15; resize: vertical;
 }
-
-.modal-fechar {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background-color: rgba(0, 0, 0, 0.6);
-  color: white;
-  border: none;
-  width: 36px;
-  height: 36px;
-  font-size: 16px;
-  cursor: pointer;
-  z-index: 10;
-  border-radius: 50%;
+#comentar textarea { min-height: 88px; max-height: 200px; }
+.rodape-form label { cursor: pointer; font-size: 13px; color: #cfcfd9; gap: 4px; }
+.rodape-form input { width: 16px; height: 16px; accent-color: var(--vermelho); }
+#erroEnvio:not(:empty) { color: #ff9ca8; margin-top: 12px; font-size: 14px; }
+#comentarios { margin-top: 22px; }
+.vazio { padding: 40px 0; border-top: var(--borda); color: var(--cinza); text-align: center; font-size: 14px; }
+.vazio svg { width: 30px; height: 30px; margin-bottom: 8px; }
+.comentario { padding: 18px 0; font-size: 14px; border-top: var(--borda); overflow-wrap: anywhere; }
+.comentario p { margin-top: 9px; white-space: pre-wrap; color: #e1e1ea; }
+.autor { gap: 9px; }
+.autor span { border-radius: 50%; background: #48202b; color: #ff8c97; display: grid; place-items: center; width: 30px; height: 30px; flex: none; font-weight: 800; }
+.autor time { margin-left: auto; font-size: 11px; color: var(--cinza); flex: none; }
+.comentario summary, #antigos { font-weight: 600; color: #ff8895; margin-top: 10px; font-size: 13px; }
+@media (max-width: 920px) {
+  #modal { width: min(620px, 95vw); }
+  #modalCorpo { display: block; }
+  #discussao { max-height: none; border: 0; scroll-margin-top: 50px; }
+  #irComentarios { display: inline-flex; align-items: center; gap: 7px; color: #ff8593; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+  #irComentarios svg { width: 17px; }
+  .cabeca-discussao { padding: 0; margin-bottom: 18px; }
+  .dados-filme h2 { font-size: 26px; }
+  #modal .botao { padding-inline: 10px; }
 }
-
-.modal-fechar:hover {
-  background-color: rgba(0, 0, 0, 0.9);
-}
-
-.modal-backdrop {
-  width: 100%;
-  height: 280px;
-  background-size: cover;
-  background-position: center;
-}
-
-.modal-corpo-texto {
-  padding: 24px;
-}
-
-.modal-corpo-texto h2 {
-  margin: 0 0 8px 0;
-  color: #032541;
-  font-size: 28px;
-}
-
-.modal-tagline {
-  font-style: italic;
-  color: #64748b;
-  margin: 0 0 16px 0;
-}
-
-.modal-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.modal-info span {
-  background-color: #f1f5f9;
-  padding: 6px 12px;
-  font-size: 14px;
-  color: #334155;
-  border-radius: 4px;
-}
-
-.modal-trailer {
-  margin-top: 20px;
-}
-
-.modal-trailer iframe {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: none;
-}
-
-.modal-sem-trailer {
-  background-color: #fef3c7;
-  color: #92400e;
-  padding: 12px;
-  text-align: center;
-}
-
-@media (max-width: 768px) {
-  .modal {
-    padding: 0;
-  }
-
-  .modal-conteudo {
-    border-radius: 0;
-    min-height: 100vh;
-  }
-
-  .modal-backdrop {
-    height: 200px;
-  }
-
-  .modal-corpo-texto {
-    padding: 16px;
-  }
-
-  .modal-corpo-texto h2 {
-    font-size: 22px;
-  }
+@media (max-width: 480px) {
+  #modal { width: 100%; max-height: 96dvh; border: 0; border-radius: 16px 16px 0 0; margin: auto 0 0; }
+  #modalFechar { position: fixed; top: calc(4dvh + 10px); right: 12px; }
+  #modal .botao { font-size: 13px; padding-inline: 6px; gap: 5px; }
+  #modal .rodape-form button { padding-inline: 12px; }
+  #comentar input[name=nome], #comentar textarea { font-size: 16px; }
 }

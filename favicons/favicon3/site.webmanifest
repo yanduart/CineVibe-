@@ -1,25 +1,16 @@
 {
-  "name": "CineVibe - Filmes em Cartaz",
+  "name": "CineVibe",
   "short_name": "CineVibe",
-  "description": "Descubra filmes em cartaz e próximos lançamentos",
+  "description": "Descubra filmes, salve seus favoritos e converse sobre cinema.",
   "icons": [
-    {
-      "src": "/favicons/favicon3/android-chrome-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/favicons/favicon3/android-chrome-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../../assets/cinevibe.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
-  "theme_color": "#01b4e4",
-  "background_color": "#032541",
-  "start_url": "/index.html",
+  "theme_color": "#0a0b10",
+  "background_color": "#0a0b10",
+  "start_url": "../../index.html",
+  "scope": "../../",
   "display": "standalone",
-  "orientation": "portrait",
   "lang": "pt-BR"
 }

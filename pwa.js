@@ -1,8 +1,5 @@
-if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("/sw.js")
-      .then(() => console.log("✅ App instalável pronto!"))
-      .catch((err) => console.log("❌ Erro:", err));
+    navigator.serviceWorker.register("./sw.js").catch(() => console.warn("Modo offline indisponível."));
   });
 }

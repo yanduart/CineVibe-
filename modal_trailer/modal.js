@@ -1,108 +1,117 @@
-// ===== MODAL =====
-const modal = document.getElementById("modal");
-const modalCorpo = document.getElementById("modalCorpo");
-const modalFechar = document.getElementById("modalFechar");
+const modal = $("#modal");
+const corpo = $("#modalCorpo");
+let sessao;
+const ampliado = $("#ampliado");
+ampliado.onclick = () => ampliado.close();
 
-// Fechar ao clicar no X
-modalFechar.addEventListener("click", fecharModal);
-
-// Fechar ao clicar fora do conteúdo
-modal.addEventListener("click", (e) => {
-  if (e.target === modal) fecharModal();
+function ampliarCartaz(filme) {
+  const cartaz = $("#ampliado img");
+  const falha = $("#ampliado p");
+  const local = capasLocais.get(filme.id);
+  falha.hidden = true;
+  cartaz.hidden = false;
+  cartaz.alt = "Cartaz de " + filme.title;
+  cartaz.onerror = () => {
+    cartaz.hidden = true;
+    falha.hidden = false;
+  };
+  cartaz.src = local || "https://image.tmdb.org/t/p/w780" + filme.poster_path;
+  ampliado.showModal();
+}
+$("#modalFechar").onclick = () => modal.close();
+modal.addEventListener("click", evento => {
+  if (evento.target === modal) modal.close();
+});
+modal.addEventListener("close", () => {
+  sessao?.abort();
+  corpo.replaceChildren();
 });
 
-// Fechar com tecla ESC
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") fecharModal();
-});
-
-function fecharModal() {
-  modal.classList.remove("ativo");
-  modalCorpo.innerHTML = ""; // limpa pra parar o vídeo
-  document.body.style.overflow = ""; // libera scroll da página
+function buscarTrailer(filme) {
+  const videos = (filme.videos?.results || []).filter(v => v.site === "YouTube" && v.type === "Trailer");
+  return (videos.find(v => v.iso_639_1 === "pt") || videos[0])?.key || filme.trailer;
 }
 
-async function abrirModal(idFilme) {
-  modal.classList.add("ativo");
-  document.body.style.overflow = "hidden"; // trava scroll do fundo
-  modalCorpo.innerHTML = `<p style="padding:24px;">Carregando...</p>`;
-
-  try {
-    // Busca detalhes e vídeos em paralelo (mais rápido)
-    const [detalhes, videos] = await Promise.all([
-      fetch(`https://api.themoviedb.org/3/movie/${idFilme}?language=pt-BR`, {
-        headers: { Authorization: `Bearer ${token}` }
-      }).then(r => r.json()),
-      fetch(`https://api.themoviedb.org/3/movie/${idFilme}/videos?language=pt-BR`, {
-        headers: { Authorization: `Bearer ${token}` }
-      }).then(r => r.json())
-    ]);
-
-    // Procura o trailer do YouTube (tenta PT-BR; se nao tiver, busca em EN)
-    let trailer = videos.results.find(
-      v => v.site === "YouTube" && v.type === "Trailer"
-    );
-
-    // Se nao achou em PT-BR, busca em ingles
-    if (!trailer) {
-      const videosEN = await fetch(
-        `https://api.themoviedb.org/3/movie/${idFilme}/videos`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      ).then(r => r.json());
-      trailer = videosEN.results.find(
-        v => v.site === "YouTube" && v.type === "Trailer"
-      );
-    }
-
-    renderizarModal(detalhes, trailer);
-  } catch (e) {
-    modalCorpo.innerHTML = `<p style="padding:24px;">Erro ao carregar detalhes.</p>`;
-    console.error(e);
-  }
-}
-
-function renderizarModal(filme, trailer) {
-  const backdrop = filme.backdrop_path
-    ? `<div class="modal-backdrop" style="background-image:url('https://image.tmdb.org/t/p/w780${filme.backdrop_path}')"></div>`
-    : "";
-
-  const generos = filme.genres.map(g => g.name).join(", ") || "—";
-  const duracao = filme.runtime ? `${filme.runtime} min` : "—";
-  const nota = filme.vote_average ? filme.vote_average.toFixed(1) : "N/A";
-  const orcamento = filme.budget
-    ? "$ " + filme.budget.toLocaleString("en-US")
-    : "Não informado";
-  const bilheteria = filme.revenue
-    ? "$ " + filme.revenue.toLocaleString("en-US")
-    : "Não informado";
-
-  const trailerHTML = trailer
-    ? `<div class="modal-trailer">
-         <h3>🎬 Trailer</h3>
-         <iframe 
-           src="https://www.youtube.com/embed/${trailer.key}" 
-           allowfullscreen>
-         </iframe>
-       </div>`
-    : `<div class="modal-sem-trailer">Trailer não disponível</div>`;
-
-  modalCorpo.innerHTML = `
-    ${backdrop}
-    <div class="modal-corpo-texto">
-      <h2>${filme.title}</h2>
-      ${filme.tagline ? `<p class="modal-tagline">"${filme.tagline}"</p>` : ""}
-      
-      <div class="modal-info">
-        <span>⭐ ${nota}</span>
-        <span>⏱ ${duracao}</span>
-        <span>🎭 ${generos}</span>
-      </div>
-
-      <p><strong>Sinopse:</strong> ${filme.overview || "Não disponível."}</p>
-      <p><strong>Orçamento:</strong> ${orcamento}</p>
-      <p><strong>Bilheteria:</strong> ${bilheteria}</p>
-
-      ${trailerHTML}
+async function abrirModal(id, reproduzir = false) {
+  sessao?.abort();
+  sessao = new AbortController();
+  const { signal } = sessao;
+  let filme = acervo.get(id);
+  corpo.innerHTML = `
+    <div class="detalhes">
+      <div class="visual-filme"></div>
+      <section class="dados-filme">
+        <h2 id="tituloModal"></h2>
+        <div id="metadados"></div>
+        <div class="acoes">
+          <button class="botao principal" id="reproduzir">${icone("play")} Ver trailer</button>
+          <button class="botao vidro" data-salvar="${id}">${icone("lista")}<span>Minha lista</span></button>
+        </div>
+        <button id="irComentarios">${icone("fala")} Ver comentários</button>
+        <p id="sinopse"></p>
+        <div id="extras"></div>
+      </section>
     </div>
-  `;
+    <section id="discussao" aria-label="Comentários do filme"></section>`;
+
+  const tela = $(".visual-filme");
+  const botao = $("#reproduzir");
+  function exibirMidia() {
+    const chave = buscarTrailer(filme);
+    if (reproduzir && chave && /^[\w-]{11}$/.test(chave)) {
+      tela.hidden = false;
+      tela.innerHTML = `<iframe title="Trailer de ${escapar(filme.title)}"
+        src="https://www.youtube-nocookie.com/embed/${chave}?autoplay=1&rel=0"
+        allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      botao.innerHTML = icone("fechar") + "Fechar trailer";
+    } else {
+      const imagem = filme.arte ? `assets/${filme.arte}.jpg` :
+        filme.backdrop_path ? "https://image.tmdb.org/t/p/w1280" + filme.backdrop_path : capasLocais.get(id);
+      tela.innerHTML = imagem ? `<img alt="" src="${escapar(imagem)}">` : "";
+      tela.hidden = !imagem;
+      if (filme.poster_path || capasLocais.has(id)) {
+        tela.hidden = false;
+        tela.insertAdjacentHTML("beforeend", '<button id="ampliar">' + icone("ampliar") + 'Ver cartaz</button>');
+        $("#ampliar").onclick = () => ampliarCartaz(filme);
+      }
+      botao.disabled = !chave;
+      botao.innerHTML = chave ? icone("play") + "Ver trailer" : "Sem trailer";
+    }
+  }
+  function mostrarDados() {
+    $("#tituloModal").textContent = filme.title;
+    $("#metadados").innerHTML = ficha(filme);
+    $("#sinopse").textContent = filme.overview || "Sinopse ainda não disponível.";
+    const moeda = valor => valor.toLocaleString("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    const extra = [
+      filme.release_date && "Lançamento em " + filme.release_date.split("-").reverse().join("/"),
+      filme.budget && "Orçamento de " + moeda(filme.budget),
+      filme.revenue && "Bilheteria de " + moeda(filme.revenue)
+    ].filter(Boolean);
+    $("#extras").innerHTML = extra.length ? `<details><summary>Ficha técnica</summary>${extra.map(t => `<p>${escapar(t)}</p>`).join("")}</details>` : "";
+  }
+  botao.onclick = () => {
+    reproduzir = !reproduzir;
+    exibirMidia();
+    tela.scrollIntoView({ block: "nearest" });
+  };
+  mostrarDados();
+  exibirMidia();
+  atualizarBotoes();
+  modal.showModal();
+  modal.scrollTop = 0;
+  abrirComentarios(id, $("#discussao"), signal);
+  $("#irComentarios").onclick = () => {
+    $("#discussao").scrollIntoView({ block: "start" });
+    $("#comentar input").focus({ preventScroll: true });
+  };
+  try {
+    const dados = await consultar("/catalogo/" + id, { signal });
+    if (signal.aborted) return;
+    filme = guardarFilme(dados);
+    mostrarDados();
+    if (!reproduzir) exibirMidia();
+  } catch {
+    // A ficha resumida e a conversa independem da consulta de detalhes.
+  }
 }

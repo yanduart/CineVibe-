@@ -1,70 +1,100 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Filmes em Cartaz - TMDB</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0b10">
+  <meta name="description" content="Descubra filmes em cartaz no Brasil, veja trailers, salve seus favoritos e converse sobre cada filme no CineVibe.">
+  <title>CineVibe • Descubra seu próximo filme</title>
+  <link rel="icon" href="assets/cinevibe.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="favicons/favicon3/apple-touch-icon.png">
+  <link rel="manifest" href="favicons/favicon3/site.webmanifest">
+  <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/duna.jpg" as="image">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="filmes_lacamentos/upcoming.css">
-  <link rel="stylesheet" href="modal_trailer/modal.css">  <!-- NOVO -->
-  
-  <!-- ========== FAVICON ========== -->
-<!-- Para trocar, mude apenas a pasta abaixo (ex: opcao1 → opcao3) -->
-<link rel="icon" type="image/x-icon" href="favicons/favicon3/favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="favicons/favicon3/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicons/favicon3/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="favicons/favicon3/apple-touch-icon.png">
-<link rel="manifest" href="favicons/favicon3/site.webmanifest">
-<!-- ============================= -->
-
-<!-- PWA -->
-<meta name="theme-color" content="#01b4e4">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="CineVibe">
-
-
+  <link rel="stylesheet" href="modal_trailer/modal.css">
+  <script defer src="config.js"></script>
+  <script defer src="catalogo-local.js"></script>
+  <script defer src="filmes-core.js"></script>
+  <script defer src="comentarios.js"></script>
+  <script defer src="modal_trailer/modal.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="pwa.js"></script>
 </head>
 <body>
-  <!-- Modal de detalhes -->
-<div id="modal" class="modal">
-  <div class="modal-conteudo">
-    <button class="modal-fechar" id="modalFechar">✖</button>
+  <svg xmlns="http://www.w3.org/2000/svg" class="simbolos" aria-hidden="true">
+    <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.6L5 21Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4a1.7 1.7 0 0 1 2.6-1.4l13.1 8a1.7 1.7 0 0 1 0 2.8l-13.1 8A1.7 1.7 0 0 1 5 20Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.6v.2"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-dir" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-esq" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-baixo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-nota" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7L12 18l-6.2 3.4 1.2-7-5.1-5 7-1Z"/></symbol>
+    <symbol id="i-fala" viewBox="0 0 24 24"><path d="M21 11.5a9 9 0 0 1-9 9 9 9 0 0 1-4.1-1L3 21l1.5-4.8A9 9 0 1 1 21 11.5Z"/><path d="M8 10h8m-8 4h5"/></symbol>
+    <symbol id="i-ampliar" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="i-enviar" viewBox="0 0 24 24"><path d="m21.8 2.2-7 20-4.2-8.8-8.8-4.2ZM10.6 13.4 21.8 2.2"/></symbol>
+    <symbol id="i-fogo" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M13 1c1 7-5 7-3 12 1.5-1 3-2.5 3.2-4.8C22 14.7 19 20 15 22a9 9 0 0 0 6-8.6C21 8 16.6 4.4 13 1ZM9.8 22C3 20.1 1 13.4 5.2 8c.4 1.7 1 2.3 1.8 2.8C6.7 6 10 5 11.4 2 13 8.2 5.5 9.6 10 15c1.8-.8 3.1-2.2 3.8-4 6.1 7 1.4 12.8-4 11Z"/></symbol>
+  </svg>
+
+  <header class="cabecalho">
+    <div class="largura barra">
+      <a class="marca" href="#inicio" aria-label="CineVibe, início">
+        <img src="assets/cinevibe.svg" width="42" height="42" alt="">Cine<span>Vibe</span>
+      </a>
+      <nav aria-label="Principal">
+        <a href="#inicio">Início</a>
+        <a href="#em-cartaz">Em cartaz</a>
+        <a href="#em-breve">Em breve</a>
+        <details id="menuGeneros">
+          <summary>Gêneros <svg class="icone" aria-hidden="true"><use href="#i-baixo"/></svg></summary>
+          <div id="generos"></div>
+        </details>
+      </nav>
+      <form class="busca" role="search" id="busca">
+        <label for="inputBusca"><svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg></label>
+        <input type="search" id="inputBusca" aria-label="Buscar filmes" placeholder="Buscar filmes..." autocomplete="off" maxlength="100">
+        <button type="button" id="btnLimpar" aria-label="Limpar busca" hidden><svg class="icone"><use href="#i-fechar"/></svg></button>
+      </form>
+      <a class="atalho-lista" href="#minha-lista" aria-label="Minha lista">
+        <svg class="icone" aria-hidden="true"><use href="#i-lista"/></svg><span>Minha lista</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section id="destaque" aria-label="Filmes em destaque" aria-roledescription="carrossel">
+      <div id="cena"></div>
+      <div class="largura palco">
+        <div id="chamada" aria-live="polite"></div>
+        <div class="controle">
+          <div id="pontos"></div>
+          <div class="setas">
+            <button class="redondo" id="anterior" aria-label="Destaque anterior"><svg class="icone"><use href="#i-esq"/></svg></button>
+            <button class="redondo" id="proximo" aria-label="Próximo destaque"><svg class="icone"><use href="#i-dir"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="largura" id="catalogo"></div>
+  </main>
+  <noscript>Ative o JavaScript para navegar pelo CineVibe.</noscript>
+  <footer class="largura">
+    <a class="marca" href="#inicio"><img src="assets/cinevibe.svg" width="32" height="32" alt="">Cine<span>Vibe</span></a>
+    <p>Dados e imagens do <a href="https://www.themoviedb.org/" rel="noreferrer" target="_blank">TMDB</a>.<br>
+      <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </p>
+  </footer>
+  <dialog id="modal" aria-labelledby="tituloModal">
+    <button class="redondo" id="modalFechar" aria-label="Fechar detalhes" autofocus><svg class="icone"><use href="#i-fechar"/></svg></button>
     <div id="modalCorpo"></div>
-  </div>
-</div>
-
-<div class="container">
-    <div class="topo">
-  <h1>🎬 CineVibe</h1>
-  <p>Primeira prática com JavaScript consumindo uma API externa.</p>
-
-  <nav class="abas">
-    <a href="index.html" class="aba ativa">🎥 Em Cartaz</a>
-    <a href="filmes_lacamentos/upcoming.html" class="aba">🚀 Próximos Lançamentos</a>
-  </nav>
-</div>
-
-
-    <!-- NOVO: campo de pesquisa -->
-<div class="busca">
-  <input 
-    type="text" 
-    id="inputBusca" 
-    placeholder="Pesquisar filme pelo título..."
-  >
-  <button id="btnLimpar" type="button">✖</button>
-</div>
-
-    <div id="mensagem" class="mensagem">Carregando filmes...</div>
-
-    <div id="listaFilmes" class="lista-filmes"></div>
-  </div>
-
-<!-- A ordem importa: core primeiro, página depois, modal por último -->
-<script src="filmes-core.js"></script>
-<script src="script.js"></script>
-<script src="modal_trailer/modal.js"></script>
-<script src="/pwa.js"></script>
+  </dialog>
+  <dialog id="ampliado" aria-label="Cartaz ampliado">
+    <button class="redondo" autofocus aria-label="Fechar cartaz"><svg class="icone"><use href="#i-fechar"/></svg></button>
+    <img alt="">
+    <p hidden>O cartaz não está disponível no momento.</p>
+  </dialog>
+  <div id="aviso" role="status"></div>
 </body>
 </html>
