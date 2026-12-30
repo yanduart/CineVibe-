@@ -1,44 +1,87 @@
-# CineVibe
+<h1 align="center">
+  <a href="https://yanduart.github.io/CineVibe-/">
+    <img src="docs/cinevibe.jpg" width="100%" alt="CineVibe — Descubra seu próximo filme">
+  </a>
+</h1>
 
-Catálogo de cinema em português com destaques, filmes em cartaz no Brasil, próximas estreias e opiniões do público por filme.
+<p align="center">
+  <strong><a href="https://yanduart.github.io/CineVibe-/">▶ Abrir o CineVibe</a></strong>
+  &nbsp; · &nbsp; <a href="https://yanduart.github.io/CineVibe-/#em-cartaz">Em cartaz</a>
+  &nbsp; · &nbsp; <a href="https://yanduart.github.io/CineVibe-/#em-breve">Em breve</a>
+  &nbsp; · &nbsp; <a href="https://yanduart.github.io/CineVibe-/#populares">Populares</a>
+</p>
 
-## Abrir o site com dois cliques
+O **CineVibe** começou como um exercício de JavaScript para listar os filmes em cartaz no Brasil. Hoje, você pode comparar estreias, assistir aos trailers e ler o que o público achou de cada filme antes de escolher o que ver.
 
-Abra `index.html` na pasta do projeto. Com internet, ele consulta o catálogo publicado no GitHub Pages. Sem conexão, usa a lista completa salva em `catalogo-local.js`. A página inicial mostra seis títulos por seção. Use **Ver todos** e **Carregar mais** para percorrer as listas. Alguns filmes aparecem em mais de uma categoria.
+<p align="center">
+  <a href="docs/computador.jpg"><img src="docs/computador.jpg" width="76%" alt="CineVibe no computador com Duna Parte Dois em destaque e os cartazes dos filmes em cartaz"></a>
+  <a href="docs/celular.jpg"><img src="docs/celular.jpg" width="22.36%" alt="CineVibe no celular com Homem-Aranha Através do Aranhaverso em destaque"></a>
+</p>
 
-## Abrir com o servidor local no Windows
+## Explore o catálogo
 
-1. Instale o Node.js 22.12 ou superior.
-2. Na primeira configuração, copie `.env.example` para `.env` e preencha `TMDB_TOKEN` com um token de leitura do TMDB. Se a pasta já contém o arquivo configurado, pule essa etapa.
-3. Dê dois cliques em **Abrir CineVibe.cmd**. Mantenha a janela aberta enquanto usa o site.
-4. Acesse [o CineVibe neste computador](http://127.0.0.1:3210/).
+- **Encontre um filme.** Busque pelo título, filtre por gênero ou ordene a lista por nota, nome ou data de lançamento.
+- **Assista ao trailer.** O player dá preferência às versões brasileiras dubladas e legendadas. Quando há mais de uma opção, você pode trocar de versão na própria ficha.
+- **Leia as opiniões do público.** Cada ficha reúne até cinco trechos de avaliações do TMDB, com prioridade para textos em português e um link para a lista completa.
+- **Guarde para depois.** Clique no marcador de um cartaz para salvar o filme em [Minha lista](https://yanduart.github.io/CineVibe-/#minha-lista). Os favoritos ficam no navegador do dispositivo.
 
-Pelo terminal, use `npm start` na raiz do projeto. O servidor usa apenas módulos do Node.js. Para executar os testes automatizados, use `npm test`.
+## Por dentro do projeto
 
-## Usar o catálogo
+O catálogo e as opiniões são atualizados em ritmos diferentes. O **GitHub Actions** prepara uma nova seleção de filmes a cada seis horas. Já as opiniões são consultadas ao abrir uma ficha e a cada 30 segundos enquanto ela estiver visível.
 
-- Em **Ver todos**, ordene os filmes e carregue mais títulos. A busca por nome mostra títulos com trailer.
-- Use o marcador sobre o pôster para salvar um título em **Minha lista** no navegador.
-- Abra o filme para ver a sinopse, os dados da produção, o trailer disponível ou o cartaz ampliado.
-- Em **Opiniões do público**, leia até cinco avaliações do TMDB. No celular, use **Ver comentários** para ir direto à seção. O botão no fim abre todas as avaliações do filme no TMDB.
+| Parte do projeto | Como funciona |
+| --- | --- |
+| [Interface](script.js) | HTML, CSS e JavaScript adaptam a navegação ao celular e ao computador. O navegador salva os favoritos em `localStorage`. |
+| [Catálogo](atualizar-catalogo.js) | Um script em Node.js consulta a API do TMDB, reúne as listas brasileiras e seleciona filmes com trailer. |
+| [Trailers](modal_trailer/modal.js) | O player do YouTube carrega sob demanda e tenta outra versão quando recebe um erro de reprodução. |
+| [Opiniões](comentarios.js) | A página mantém os últimos trechos disponíveis se a consulta falhar e interrompe as atualizações ao fechar a ficha. |
+| [Publicação](.github/workflows/cinevibe.yml) | O GitHub Actions executa os testes antes de publicar os arquivos do site no GitHub Pages. |
 
-## Site público
+## Como executar
 
-[Abrir CineVibe](https://yanduart.github.io/CineVibe-/)
+Para explorar o catálogo, baixe o projeto, extraia a pasta e abra **`index.html`**. O navegador consulta a versão publicada e, se estiver sem conexão, usa a cópia local. Os trailers e os cartazes externos precisam de internet. Nesse modo, as opiniões vêm do catálogo salvo.
 
-O fluxo em `.github/workflows/cinevibe.yml` atualiza o [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) a cada seis horas, a cada envio para `main` ou por acionamento manual. O token de leitura do TMDB fica no segredo de Actions `TMDB_TOKEN`. A atualização consulta as listas brasileiras, busca trailers, filtra títulos sem vídeo e reúne pequenos trechos das avaliações creditadas do TMDB em português ou, se necessário, em inglês. O site mantém a publicação anterior quando o processo falha.
+<details>
+<summary><strong>Executar com Node.js e consultar opiniões atualizadas</strong></summary>
 
-O player prioriza trailers brasileiros dublados e legendados, permite selecionar outra versão dentro do site e tenta outro trailer do mesmo filme em caso de erro informado pelo YouTube. Restrições de região ou de incorporação podem afetar a disponibilidade. A página não redireciona o espectador para uma busca externa.
+Use **Node.js 22.12 ou superior**. O servidor usa apenas módulos nativos do Node.js.
 
-A seção **Opiniões do público** consulta o TMDB ao abrir o filme, quando a aba volta a ficar visível e a cada 30 segundos enquanto a ficha está em primeiro plano. A lista segue a ordem da API, com prioridade para português e complemento em inglês. Se o serviço ficar indisponível, o site mantém a última seleção recebida ou os trechos do catálogo.
+1. Clone o repositório e entre na pasta do projeto.
 
-Para atualizar os arquivos do catálogo localmente, use `node atualizar-catalogo.js`.
+   ```sh
+   git clone https://github.com/yanduart/CineVibe-.git
+   cd CineVibe-
+   ```
 
-## Serviço de opiniões
+2. Copie [`.env.example`](.env.example) para `.env` e preencha `TMDB_TOKEN` com seu [token de leitura do TMDB](https://www.themoviedb.org/settings/api). Mantenha o arquivo `.env` fora do Git.
+3. Execute `npm start` e abra [o CineVibe local](http://127.0.0.1:3210/). No Windows, também é possível iniciar o servidor com **Abrir CineVibe.cmd**.
 
-A interface usa `GET /api/filmes/{id}/avaliacoes`. No GitHub Pages, `API_AVALIACOES` aponta para o serviço de leitura do CineVibe no Sites, que reutiliza a resposta por até 15 segundos para o mesmo filme. No computador, o próprio servidor Node faz a consulta. O CineVibe não recebe publicações de visitantes.
+| Comando | Função |
+| --- | --- |
+| `npm test` | Verifica o catálogo, a escolha de trailers, as avaliações e as rotas do servidor. |
+| `node atualizar-catalogo.js` | Atualiza os arquivos `catalogo-local.js` e `catalogo-publico.json` com os dados do TMDB. |
 
-- Guarde `TMDB_TOKEN` somente nas configurações privadas do servidor e do GitHub Actions. Mantenha `.env` e qualquer pasta `.dados` fora da publicação.
-- Para usar o servidor Node hospedado à parte, defina `SERVIDOR` em `config.js` com a URL HTTPS seguida de `/api` e `SITE_ORIGIN` no servidor com a origem do site.
-- Ao abrir o HTML direto do disco, a busca e os filtros usam os filmes do catálogo e as opiniões vêm da mesma cópia. Os cartazes externos e os trailers dependem da rede. Para consultar as opiniões ao vivo, use o endereço publicado ou o servidor local.
-- Créditos das imagens e dados de cinema para [The Movie Database](https://www.themoviedb.org/). This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. O [logo oficial do TMDB](https://www.themoviedb.org/about/logos-attribution) está em `assets/tmdb.svg`. A fonte DM Sans acompanha a licença em `assets/OFL.txt`.
+</details>
+
+<details>
+<summary><strong>Configurar a publicação e o serviço de opiniões</strong></summary>
+
+O [fluxo de publicação](.github/workflows/cinevibe.yml) roda a cada seis horas, a cada envio para `main` ou por acionamento manual. Configure `TMDB_TOKEN` como segredo do GitHub Actions e selecione **GitHub Actions** como origem do GitHub Pages.
+
+O site publicado consulta `GET /api/filmes/{id}/avaliacoes` em um serviço separado, somente para leitura. O serviço pode reutilizar a resposta do mesmo filme por até 15 segundos. O servidor Node local oferece a mesma rota.
+
+Para hospedar sua própria cópia, ajuste `URL_CATALOGO` e `API_AVALIACOES` em [`config.js`](config.js). Se usar o servidor Node para todas as consultas, defina `SERVIDOR` com a URL HTTPS terminada em `/api` e configure `SITE_ORIGIN` no servidor com a origem do site. Guarde o token somente no ambiente privado do servidor e no segredo do GitHub Actions.
+
+</details>
+
+## Créditos
+
+<a href="https://www.themoviedb.org/"><img src="assets/tmdb.svg" width="94" alt="TMDB"></a>
+
+O [The Movie Database (TMDB)](https://www.themoviedb.org/) fornece os dados dos filmes, os cartazes e as avaliações. A ficha de cada filme identifica os autores das avaliações.
+
+> This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+
+[Diretrizes de atribuição](https://developer.themoviedb.org/docs/faq) · [Termos de uso da API](https://www.themoviedb.org/api-terms-of-use) · [Logos oficiais](https://www.themoviedb.org/about/logos-attribution)
+
+Os trailers são reproduzidos pelo YouTube e podem ter restrições de região ou de incorporação. A fonte DM Sans é distribuída sob a [SIL Open Font License](assets/OFL.txt).
