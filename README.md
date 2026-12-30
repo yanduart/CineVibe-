@@ -16,7 +16,7 @@ Pelo terminal, use `npm start` na raiz do projeto. O servidor usa apenas módulo
 - Em **Ver todos**, ordene os filmes e carregue mais títulos. A busca por nome mostra títulos com trailer.
 - Use o marcador sobre o pôster para salvar um título em **Minha lista** no navegador.
 - Abra o filme para ver a sinopse, os dados da produção, o trailer disponível ou o cartaz ampliado.
-- Na versão local com servidor, em **Comentários**, digite um apelido e a mensagem. Se revelar a história, marque **Contém spoiler**. Os outros leitores podem revelar o texto clicando no aviso.
+- Em **Comentários**, digite um apelido e a mensagem. Todo visitante pode ler as publicações feitas no site. Não envie dados pessoais. Se revelar a história, marque **Contém spoiler**. Os outros leitores podem revelar o texto clicando no aviso.
 - Para testar a conversa, abra o mesmo filme em duas janelas. O indicador **Ao vivo** sinaliza uma conexão com o servidor. O histórico é salvo no SQLite.
 
 ## Site público
@@ -32,6 +32,8 @@ A seção **Opiniões do público** mostra até cinco trechos, primeiro em portu
 Para atualizar os arquivos do catálogo localmente, use `node atualizar-catalogo.js`.
 
 ## Servidor de comentários em tempo real
+
+No GitHub Pages, o formulário envia o texto ao serviço público do CineVibe configurado em `API_COMENTARIOS`. O serviço roda no Sites com banco D1 e separa as mensagens pelo identificador do filme. A conversa é atualizada a cada quatro segundos enquanto a aba está visível. A API pública do TMDB permite consultar avaliações textuais. As mensagens do CineVibe não são enviadas ao TMDB. O servidor Node local usa SQLite separado e atualizações via SSE.
 
 A forma mais simples de publicar tudo junto é hospedar o repositório em um serviço Node.js com HTTPS, conexões SSE e disco persistente. Use `npm start`, `HOST=0.0.0.0`, a porta fornecida pelo serviço, `TMDB_TOKEN` nas variáveis privadas e `CINEVIBE_DATA` no diretório persistente. Use uma única instância para que todos os espectadores recebam os mesmos eventos. Preserve o banco ao trocar de versão.
 

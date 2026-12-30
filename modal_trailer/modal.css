@@ -84,8 +84,7 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 #opcoesTrailer small { width: 100%; color: var(--cinza); font-size: 13px; font-weight: 450; }
 .video-indisponivel { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 18px; text-align: center; }
-#conversa:empty + #avaliacoes { margin-top: 0; border-top: 0; }
-#conversa:empty + #avaliacoes h4 { margin: 0 36px 16px 0; }
+.aviso-publicacao { margin-top: 11px; color: var(--cinza); font-size: 13px; line-height: 1.45; }
 .nota-fonte, .vazio { color: var(--cinza); font-size: 13px; line-height: 1.55; }
 .vazio { padding: 0; border: 0; }
 #avaliacoes { margin-top: 24px; border-top: var(--borda); }
