@@ -5,17 +5,17 @@
 </h1>
 
 <p align="center">
-  <strong><a href="https://yanduart.github.io/CineVibe-/">▶ Abrir o CineVibe</a></strong>
-  &nbsp; · &nbsp; <a href="https://yanduart.github.io/CineVibe-/#em-cartaz">Em cartaz</a>
-  &nbsp; · &nbsp; <a href="https://yanduart.github.io/CineVibe-/#em-breve">Em breve</a>
-  &nbsp; · &nbsp; <a href="https://yanduart.github.io/CineVibe-/#populares">Populares</a>
+  <strong><a href="https://yanduart.github.io/CineVibe-/">▶ Abrir o CineVibe</a></strong><br>
+  <a href="https://yanduart.github.io/CineVibe-/#em-cartaz">Em&nbsp;cartaz</a>
+  · <a href="https://yanduart.github.io/CineVibe-/#em-breve">Em&nbsp;breve</a>
+  · <a href="https://yanduart.github.io/CineVibe-/#populares">Populares</a>
 </p>
 
 O **CineVibe** começou como um exercício de JavaScript para listar os filmes em cartaz no Brasil. Hoje, você pode comparar estreias, assistir aos trailers e ler o que o público achou de cada filme antes de escolher o que ver.
 
 <p align="center">
-  <a href="docs/computador.jpg"><img src="docs/computador.jpg" width="76%" alt="CineVibe no computador com Duna Parte Dois em destaque e os cartazes dos filmes em cartaz"></a>
-  <a href="docs/celular.jpg"><img src="docs/celular.jpg" width="22.36%" alt="CineVibe no celular com Homem-Aranha Através do Aranhaverso em destaque"></a>
+  <a href="docs/computador.jpg"><img src="docs/computador.jpg" width="75.6%" alt="CineVibe no computador com Duna Parte Dois em destaque e os cartazes dos filmes em cartaz"></a>
+  <a href="docs/celular.jpg"><img src="docs/celular.jpg" width="22.25%" alt="CineVibe no celular com Homem-Aranha Através do Aranhaverso em destaque"></a>
 </p>
 
 ## Explore o catálogo
