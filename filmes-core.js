@@ -42,10 +42,15 @@ const destaques = [
 
 const acervo = new Map();
 const capasLocais = new Map();
-for (const f of [...previa.now_playing, ...previa.upcoming, ...destaques]) {
-  const capa = f.arte ? f.arte + "-poster" : f.id;
-  if (f.arte || f.capaLocal) capasLocais.set(f.id, `assets/${capa}.jpg`);
-  acervo.set(f.id, f);
+const previa = {};
+for (const [tipo, ids] of Object.entries(catalogoLocal.listas)) {
+  previa[tipo] = ids.map(id => catalogoLocal.filmes[id]);
+}
+for (const id of catalogoLocal.capas) capasLocais.set(id, "assets/" + id + ".jpg");
+for (const f of Object.values(catalogoLocal.filmes)) acervo.set(f.id, f);
+for (const f of destaques) {
+  capasLocais.set(f.id, "assets/" + f.arte + "-poster.jpg");
+  acervo.set(f.id, { ...acervo.get(f.id), ...f });
 }
 
 function guardarFilme(f) {
@@ -57,17 +62,32 @@ function guardarFilme(f) {
   return filme;
 }
 
-let catalogoPages;
-async function consultarPages(rota) {
-  // O GitHub Pages serve esta cópia dos dados públicos, sem receber a chave do TMDB.
-  if (!catalogoPages) {
-    catalogoPages = fetch("./catalogo-publico.json").then(resposta => {
+// Ao abrir o HTML pelo disco, busque a versão publicada uma vez por abertura.
+// A cópia completa incluída na pasta também funciona sem servidor ou internet.
+let catalogoPublicado;
+async function carregarCatalogo() {
+  if (!arquivoLocal) return catalogoLocal;
+  if (!catalogoPublicado) {
+    catalogoPublicado = fetch(URL_CATALOGO, {
+      credentials: "omit", cache: "no-cache", signal: AbortSignal.timeout(5500)
+    }).then(async resposta => {
       if (!resposta.ok) throw Error("Catálogo indisponível");
-      return resposta.json();
-    }).catch(erro => { catalogoPages = null; throw erro; });
+      const dados = await resposta.json();
+      for (const tipo of Object.keys(catalogoLocal.listas)) {
+        const ids = dados.listas?.[tipo];
+        if (!Array.isArray(ids) || !ids.length || ids.some(id => !dados.filmes?.[id])) {
+          throw Error("Catálogo incompleto");
+        }
+      }
+      return dados;
+    }).catch(() => catalogoLocal);
   }
-  const { filmes, listas } = await catalogoPages;
-  const url = new URL(rota, location.origin);
+  return catalogoPublicado;
+}
+
+async function consultarEstatico(rota) {
+  const { filmes, listas } = await carregarCatalogo();
+  const url = new URL(rota, URL_CATALOGO);
   const tipo = url.pathname.slice("/catalogo/".length);
   if (/^\d+$/.test(tipo)) {
     if (!filmes[tipo]) throw Error("Filme indisponível");
@@ -88,8 +108,7 @@ async function consultarPages(rota) {
 }
 
 async function consultar(rota, opcoes = {}) {
-  if (modoPages) return consultarPages(rota);
-  if (apenasPrevia) throw Error("Servidor não configurado");
+  if (modoPages || arquivoLocal) return consultarEstatico(rota);
   const resposta = await fetch(API + rota, opcoes);
   if (!resposta.ok) throw Error("Serviço indisponível");
   return resposta.json();

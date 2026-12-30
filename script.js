@@ -66,7 +66,7 @@ function fileira(chave, lista) {
 }
 
 async function inicio(atual) {
-  catalogo.innerHTML = fileira("em-cartaz", previa.now_playing) + fileira("em-breve", previa.upcoming);
+  catalogo.innerHTML = Object.entries(secoes).map(([chave, { tipo }]) => fileira(chave, previa[tipo])).join("");
   atualizarBotoes();
   const blocos = await Promise.all(Object.entries(secoes).map(async ([chave, { tipo }]) => {
     try {
@@ -78,7 +78,7 @@ async function inicio(atual) {
   }));
   if (versao !== atual) return;
   catalogo.innerHTML = (blocos[0] || fileira("em-cartaz", previa.now_playing))
-    + (blocos[1] || fileira("em-breve", previa.upcoming)) + blocos[2]
+    + (blocos[1] || fileira("em-breve", previa.upcoming)) + (blocos[2] || fileira("populares", previa.popular))
     + (blocos[0] && blocos[1] ? "" : mensagemOffline());
   atualizarBotoes();
 }

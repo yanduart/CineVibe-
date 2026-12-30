@@ -2,6 +2,20 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { selecionarVideos, resumirAvaliacoes, completarAvaliacoes } = require("./tmdb");
 const catalogo = require("./catalogo-publico.json");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+
+test("O index.html tem uma cópia completa do catálogo publicado, inclusive Populares", () => {
+  const script = readFileSync(join(__dirname, "catalogo-local.js"), "utf8").trim();
+  const inicio = "const catalogoLocal = ";
+  assert.ok(script.startsWith(inicio) && script.endsWith(";"));
+  const { capas, ...dados } = JSON.parse(script.slice(inicio.length, -1));
+  assert.deepEqual(dados, catalogo);
+  for (const tipo of ["now_playing", "upcoming", "popular"]) {
+    assert.ok(dados.listas[tipo].length);
+  }
+  for (const id of capas) assert.ok(dados.filmes[id]);
+});
 
 test("Prioriza trailer brasileiro e mantém as alternativas válidas sem duplicação", () => {
   const base = { type: "Trailer", site: "YouTube", official: true };

@@ -2,7 +2,11 @@
 
 Catálogo de cinema em português com destaques, filmes em cartaz no Brasil, próximas estreias e opiniões do público por filme.
 
-## Abrir no Windows
+## Abrir o site com dois cliques
+
+Abra `index.html` na pasta do projeto. Com internet, ele consulta o catálogo publicado no GitHub Pages. Sem conexão, usa a lista completa salva em `catalogo-local.js`. A página inicial mostra seis títulos por seção. Use **Ver todos** e **Carregar mais** para percorrer as listas. Alguns filmes aparecem em mais de uma categoria.
+
+## Abrir com o servidor local no Windows
 
 1. Instale o Node.js 22.12 ou superior.
 2. Na primeira configuração, copie `.env.example` para `.env` e preencha `TMDB_TOKEN` com um token de leitura do TMDB. Se a pasta já contém o arquivo configurado, pule essa etapa.
@@ -36,5 +40,5 @@ A interface usa `GET /api/filmes/{id}/avaliacoes`. No GitHub Pages, `API_AVALIAC
 
 - Guarde `TMDB_TOKEN` somente nas configurações privadas do servidor e do GitHub Actions. Mantenha `.env` e qualquer pasta `.dados` fora da publicação.
 - Para usar o servidor Node hospedado à parte, defina `SERVIDOR` em `config.js` com a URL HTTPS seguida de `/api` e `SITE_ORIGIN` no servidor com a origem do site.
-- A prévia aberta diretamente do disco tem recursos limitados. O modo offline mantém arquivos estáticos já visitados e exclui as consultas da API.
+- Ao abrir o HTML direto do disco, a busca e os filtros usam os filmes do catálogo e as opiniões vêm da mesma cópia. Os cartazes externos e os trailers dependem da rede. Para consultar as opiniões ao vivo, use o endereço publicado ou o servidor local.
 - Créditos das imagens e dados de cinema para [The Movie Database](https://www.themoviedb.org/). This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. O [logo oficial do TMDB](https://www.themoviedb.org/about/logos-attribution) está em `assets/tmdb.svg`. A fonte DM Sans acompanha a licença em `assets/OFL.txt`.

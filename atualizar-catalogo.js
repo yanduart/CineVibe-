@@ -64,13 +64,9 @@ async function atualizar() {
   const todos = Object.values(filmes);
   if (todos.length < 12 || !listas.now_playing.length || !listas.popular.length || !listas.upcoming.length) throw Error("Os dados recebidos estão incompletos.");
   const dados = { atualizado: new Date().toISOString(), listas, filmes };
-  const previa = {};
-  for (const nome of ["now_playing", "upcoming"]) {
-    previa[nome] = listas[nome].slice(0, 6).map(id => ({
-      ...filmes[id], capaLocal: fs.existsSync("assets/" + id + ".jpg")
-    }));
-  }
-  fs.writeFileSync("catalogo-local.js", "const previa = " + JSON.stringify(previa) + ";\n");
+  const capas = todos.filter(f => fs.existsSync("assets/" + f.id + ".jpg")).map(f => f.id);
+  // Um script clássico pode ser aberto pelo navegador diretamente do disco.
+  fs.writeFileSync("catalogo-local.js", "const catalogoLocal = " + JSON.stringify({ ...dados, capas }) + ";\n");
   fs.writeFileSync("catalogo-publico.json", JSON.stringify(dados) + "\n");
   console.log(`${todos.length} filmes, ${todos.filter(f => f.videos.length).length} com vídeos, ${todos.filter(f => f.avaliacoes.length).length} com avaliações.`);
 }
