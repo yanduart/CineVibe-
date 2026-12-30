@@ -1,9 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { iniciarComentarios, responder } = require('./comentarios-db');
-
-const { consultarTMDB, obterFilme } = require('./tmdb');
+const { consultarTMDB, obterFilme, obterAvaliacoes } = require('./tmdb');
 
 const env = path.join(__dirname, '.env');
 if (fs.existsSync(env)) process.loadEnvFile(env);
@@ -77,10 +75,13 @@ async function catalogo(tipo, params, res) {
   }
 }
 
-function criarServidor(pasta = process.env.CINEVIBE_DATA || path.join(__dirname, '.dados')) {
-  fs.mkdirSync(pasta, { recursive: true });
-  const comentarios = iniciarComentarios(path.join(pasta, 'cinevibe.sqlite'));
-  const servidor = http.createServer(async (req, res) => {
+function responder(res, status, dados) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(dados));
+}
+
+function criarServidor(buscarAvaliacoes = obterAvaliacoes) {
+  return http.createServer(async (req, res) => {
     try {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       const { pathname, searchParams } = new URL(req.url, 'http://localhost');
@@ -90,25 +91,28 @@ function criarServidor(pasta = process.env.CINEVIBE_DATA || path.join(__dirname,
       const origem = process.env.SITE_ORIGIN || 'https://yanduart.github.io';
       if (req.headers.origin === origem) {
         res.setHeader('Access-Control-Allow-Origin', origem);
-        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
         res.setHeader('Vary', 'Origin');
       } else if (req.headers['sec-fetch-site'] === 'cross-site') {
         return responder(res, 403, { erro: 'Origem não permitida.' });
       }
       if (req.method === 'OPTIONS') return res.writeHead(204).end();
-      const filme = pathname.match(/^\/api\/filmes\/([1-9]\d{0,9})\/comentarios(\/ao-vivo)?$/);
+      if (req.method !== 'GET') {
+        res.setHeader('Allow', 'GET, OPTIONS');
+        return responder(res, 405, { erro: 'Somente leitura.' });
+      }
+      const filme = pathname.match(/^\/api\/filmes\/([1-9]\d{0,9})\/avaliacoes$/);
       if (filme) {
-        const id = Number(filme[1]);
-        if (req.method === 'GET' && filme[2]) return comentarios.conectar(id, res);
-        if (req.method === 'POST' && !filme[2]) return await comentarios.publicar(id, req, res);
-        const antes = Number(searchParams.get('antes') || Number.MAX_SAFE_INTEGER);
-        if (req.method === 'GET' && Number.isSafeInteger(antes) && antes > 0) {
-          return responder(res, 200, comentarios.historico(id, antes));
+        try {
+          const avaliacoes = await buscarAvaliacoes(filme[1]);
+          return responder(res, 200, { avaliacoes });
+        } catch {
+          return responder(res, 502, { erro: 'Opiniões temporariamente indisponíveis.' });
         }
       }
       const lista = pathname.match(/^\/api\/catalogo\/(now_playing|upcoming|popular|busca|genero\/[1-9]\d{0,4}|[1-9]\d{0,9})$/);
-      if (lista && req.method === 'GET') return await catalogo(lista[1], searchParams, res);
+      if (lista) return await catalogo(lista[1], searchParams, res);
       responder(res, 404, { erro: 'Endereço inválido.' });
     } catch (erro) {
       console.error(erro.message);
@@ -116,8 +120,6 @@ function criarServidor(pasta = process.env.CINEVIBE_DATA || path.join(__dirname,
       else res.end();
     }
   });
-  servidor.on('close', comentarios.fechar);
-  return servidor;
 }
 
 if (require.main === module) {

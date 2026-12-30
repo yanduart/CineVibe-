@@ -91,7 +91,7 @@ async function abrirModal(id, reproduzir = false) {
         <div id="extras"></div>
       </section>
     </div>
-    <section id="discussao" aria-label="Comentários do filme"></section>`;
+    <section id="discussao" aria-label="Opiniões do público"></section>`;
 
   const tela = $(".visual-filme");
   const botao = $("#reproduzir");
@@ -201,8 +201,8 @@ async function abrirModal(id, reproduzir = false) {
   exibirMidia();
   atualizarBotoes();
   modal.showModal();
-  modal.scrollTop = 0;
-  abrirComentarios(id, $("#discussao"), signal);
+  corpo.scrollTop = 0;
+  const usarCatalogo = abrirOpinioes(filme, $("#discussao"), signal);
   $("#irComentarios").onclick = () => {
     $("#discussao").scrollIntoView({ block: "start" });
     $("#discussao h3")?.focus({ preventScroll: true });
@@ -213,11 +213,11 @@ async function abrirModal(id, reproduzir = false) {
     filme = guardarFilme({ ...dados, release_date: filme.release_date || dados.release_date });
     mostrarDados();
   } catch {
-    // A ficha resumida e a conversa independem da consulta de detalhes.
+    // A ficha resumida e as opiniões independem da consulta de detalhes.
   } finally {
     if (!signal.aborted) {
       carregando = false;
-      mostrarAvaliacoes(filme);
+      usarCatalogo(filme.avaliacoes);
       const videos = videosDoFilme(filme);
       const atual = videos.findIndex(v => v.key === tela.dataset.video);
       if (!reproduzir || atual === -1) {

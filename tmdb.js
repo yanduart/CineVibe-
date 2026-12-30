@@ -52,6 +52,13 @@ function completarAvaliacoes(portugues, ingles) {
   return lista.filter((item, i) => lista.findIndex(a => a.id === item.id) === i).slice(0, 5);
 }
 
+async function obterAvaliacoes(id) {
+  const caminho = "movie/" + id + "/reviews";
+  const pt = resumirAvaliacoes(await consultarTMDB(caminho), "pt");
+  const en = pt.length < 5 ? await consultarTMDB(caminho, { language: "en-US" }) : null;
+  return completarAvaliacoes(pt, en);
+}
+
 async function obterFilme(id) {
   // A lista multilíngue pode omitir vídeos brasileiros. Junte a consulta regional antes de ordenar.
   const [filme, brasileiros] = await Promise.all([
@@ -75,4 +82,4 @@ async function obterFilme(id) {
     genre_ids: filme.genres.map(g => g.id), videos, avaliacoes: completarAvaliacoes(avaliacoes, ingles) };
 }
 
-module.exports = { consultarTMDB, obterFilme, selecionarVideos, resumirAvaliacoes, completarAvaliacoes };
+module.exports = { consultarTMDB, obterFilme, obterAvaliacoes, selecionarVideos, resumirAvaliacoes, completarAvaliacoes };

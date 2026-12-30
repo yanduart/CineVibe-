@@ -16,8 +16,8 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.5 "DM Sans", Arial, sans-serif; background: var(--fundo); color: #fafafd; }
-button, input, textarea, select { font: inherit; color: inherit; }
-button, input, textarea { border: 0; padding: 0; background: none; }
+button, input, select { font: inherit; color: inherit; }
+button, input { border: 0; padding: 0; background: none; }
 button, select, summary, a { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:disabled { opacity: .6; cursor: default; }
 button, a { transition: color .18s, background-color .18s, border-color .18s, transform .18s; }
@@ -29,6 +29,25 @@ img { display: block; max-width: 100%; }
 [hidden], .simbolos { display: none !important; }
 .icone { width: 21px; height: 21px; flex: none; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .largura { width: min(100% - 2 * var(--margem), 1630px); margin-inline: auto; }
+
+/* Uma barra discreta para a página, o menu de gêneros e a ficha do filme. */
+@media (forced-colors: none) {
+  :is(html, #generos, #modalCorpo) {
+    scrollbar-width: thin;
+    scrollbar-color: #686878 transparent;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    :is(html, #generos, #modalCorpo) { scrollbar-width: auto; scrollbar-color: auto; }
+    :is(html, #generos, #modalCorpo)::-webkit-scrollbar { width: 10px; height: 10px; }
+    :is(html, #generos, #modalCorpo)::-webkit-scrollbar-track { background: transparent; }
+    :is(html, #generos, #modalCorpo)::-webkit-scrollbar-thumb {
+      border: 2px solid transparent; border-radius: 20px; background: #686878; background-clip: padding-box;
+    }
+    :is(html, #generos, #modalCorpo)::-webkit-scrollbar-thumb:hover { background-color: #ff6476; }
+    :is(html, #generos, #modalCorpo)::-webkit-scrollbar-button { display: none; }
+    #modalCorpo::-webkit-scrollbar-track { margin-block: 14px; }
+  }
+}
 
 /* Navegação */
 .cabecalho { position: absolute; inset: 0 0 auto; z-index: 5; }
